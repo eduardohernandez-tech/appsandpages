@@ -1,0 +1,505 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Lab · Salto entre islas</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--lime:#c1fa74;--bg:#0e1018;--panel:#191c28;--line:#303444;--sub:#b3b8cf;--purple:#c1a5ff}
+body{margin:0;background:var(--bg);color:#f6f7fc;font:15px/1.45 system-ui,Arial,sans-serif}
+button,input,textarea{color:inherit;font:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid var(--line);background:#232737;border-radius:10px;padding:10px 14px;font-weight:630;transition:.15s;touch-action:manipulation}
+button:hover{background:#30364a}button:active{transform:translateY(1px)}button:disabled{opacity:.48;cursor:default}
+svg{height:19px;width:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1310px;margin:auto;width:93%}header{border-bottom:1px solid #272938}header .wrap,.row,.spaced{display:flex;align-items:center;gap:12px}.spaced{justify-content:space-between}header .wrap{height:73px;gap:16px}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:850;gap:10px}.brand b{color:var(--lime)}.brand svg{width:36px;height:32px;fill:var(--lime);stroke:none}header span{color:var(--sub);border-left:1px solid #3b3e4b;padding-left:16px;font-size:14px}
+header button{margin-left:auto;background:transparent;font-size:14px;padding:8px 13px}
+main{padding:27px 0 35px}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3vw,38px);letter-spacing:-1.6px;line-height:1.25}h2{font-size:24px;letter-spacing:-.7px;line-height:1.22}p{color:var(--sub)}
+.top{margin-bottom:21px}.track{display:flex;gap:5px;margin-top:8px}.track i{width:50px;height:6px;background:#343748;border-radius:4px}.track i.ok{background:var(--lime)}
+#count{color:var(--sub);font-size:14px;text-align:right}
+.grid{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(365px,1fr);gap:21px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden}
+#world{position:relative;background:#242046}#game{width:100%;display:block;image-rendering:pixelated;outline:none}
+.hud{font:bold 16px monospace;display:flex;align-items:center;gap:9px;position:absolute;top:4.5%;left:2.6%;padding:7px 12px;background:#161631bf;border-radius:8px;color:#fff}
+.coin{display:inline-block;width:15px;height:17px;background:#ffcc39;border:3px solid #ffeb7d;box-shadow:inset 3px 0 #ff9926;clip-path:polygon(25% 0,75% 0,75% 12%,100% 12%,100% 88%,75% 88%,75% 100%,25% 100%,25% 88%,0 88%,0 12%,25% 12%)}
+#restart{position:absolute;right:2.6%;top:4.5%;background:#161631bf;border:0;padding:9px}
+#toast{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-weight:650;text-align:center;background:#131427ed;padding:9px 15px;border-radius:10px;min-width:55%;font-size:14px;pointer-events:none}
+.controls{padding:15px 18px;font-size:14px;flex-wrap:wrap}.controls .row{gap:6px;color:var(--sub)}.controls button{font-size:14px;padding:6px 11px}button.key{min-width:35px;border-radius:7px;border-bottom:3px solid #414759;touch-action:none;user-select:none;-webkit-user-select:none;color:white}button.key.active{background:#584593;border-color:#906aea}.controls small{margin:0 9px 0 2px;font-size:13px}
+#auto{color:var(--purple);border-color:#51446f;background:#282439}#auto:hover{background:#403460}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:17px}.step{display:flex;align-items:center;gap:12px;padding:16px 13px;border-radius:13px;border:1px solid var(--line);color:#969cb5;background:#161924}.step svg{width:23px;height:23px}.step b{font-size:15px}.step small,.label{display:block;font-size:11px;letter-spacing:1.45px;font-weight:750}.step.on{background:#262136;border-color:#8668ce;color:#d1bcff}.on b{color:white}.step.ok{color:var(--lime)}
+aside{padding:23px 22px}.label{color:var(--purple);margin-bottom:9px}.brief{margin:10px 0 18px;font-size:15px;line-height:1.55}.brief strong{color:#f5f5fb}
+.editor{background:#0f111c;border:1px solid #343749;border-radius:12px;overflow:hidden}.file{background:#222535;padding:11px 14px;font:14px monospace;color:#e7e7f4}.file svg{color:var(--purple)}.file span{margin-left:auto;font:12px system-ui;color:var(--sub)}
+.code{font:clamp(14px,1.2vw,17px)/2.1 'Courier New',monospace;padding:14px 0;color:#e1e5f8}.ln{display:flex;align-items:center;padding-right:6px}.ln:before{content:attr(data-i);color:#767d96;width:34px;padding-right:14px;text-align:right;flex:none}.edit{background:#28243e;box-shadow:inset 3px 0 #ac8cff}.ln input{border:none;width:100%;outline:none;background:transparent;min-width:0;color:#fff}.edit:focus-within{box-shadow:inset 3px 0 var(--lime);background:#2a3140}.ln i{color:var(--purple);font-style:normal}.ln b{font-weight:normal;color:#ffce84}.ln em{color:#8e9ab4;font-style:normal;font-size:.9em}
+.note{font-size:13px;color:var(--sub);margin:12px 0 16px;line-height:1.5}.note.bad{color:#ffa29f}.note.good{color:var(--lime)}
+.main{background:var(--lime);border-color:transparent;color:#17240e;width:100%;font-size:16px;padding:12px}.main:hover{background:#d4ff9c}.tools{margin-top:12px;display:flex;gap:6px;justify-content:space-between}.text{font-size:14px;background:transparent;border:none;padding:7px 4px;color:var(--sub)}#hint{color:#ffda8e}#tips{margin-top:10px;font-size:14px;color:#ffe1b3;padding:12px;background:#332d26;border-radius:9px}
+dialog{width:min(465px,94%);background:#1b1e2d;color:white;border:1px solid #454a65;border-radius:18px;padding:26px}dialog::backdrop{background:#060711c9}dialog p,li{margin:13px 0;color:#c5cbe1}ol{padding-left:23px}
+#draw{display:block;image-rendering:pixelated;touch-action:none;background:repeating-conic-gradient(#303448 0 25%,#24283b 0 50%) 0/12.5% 12.5%;width:100%;max-width:240px;cursor:crosshair}
+#colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}#colors button{width:31px;height:31px;border-radius:7px;border-color:#ffffff38;padding:0}#colors .chosen{outline:2px solid white;outline-offset:2px}
+#art .row{justify-content:center;gap:16px}#art{margin-top:14px}#art .row>div:first-child{max-width:68%}
+textarea,#author{display:block;border-radius:8px;padding:10px;background:#10131f;border:1px solid #3d4256;width:100%;margin:6px 0 13px;resize:vertical}.answer{font-size:14px;color:var(--sub)}footer{color:#959bb3;font-size:13px;margin-top:20px}
+[hidden]{display:none!important}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1.5fr) 340px;gap:14px}aside{padding:17px}.step{padding:11px 7px;gap:6px}.step b{font-size:13px}.steps{gap:6px}.controls{padding:10px}.controls small{display:none}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.wrap{max-width:640px}main{padding-top:18px}.top{margin-bottom:15px}header .wrap{height:62px}header span,.step svg{display:none}.step{justify-content:center;padding:7px}.step small{font-size:9px}#toast{font-size:12px;width:90%}.track i{width:27px}#count{font-size:12px}.controls{gap:6px}.steps{margin-top:10px}.controls button{padding:6px 9px}h1{font-size:25px}.code{font-size:16px}.hud{font-size:13px}.brand{font-size:21px}}
+.track{height:6px;background:#343748;border-radius:4px;min-width:132px;margin-top:3px}.track i{background:var(--lime);transition:.3s}#count{padding:0;width:100%;justify-content:flex-end;color:#e3dcff}#count:after{content:'▾'}
+.mini{font-size:12px;color:var(--sub);padding:8px 2px}.mini button{font-size:13px}
+.step{justify-content:flex-start;text-align:left;line-height:1.3}.step small{margin-bottom:4px}.step b{display:block}.step svg{flex:none}
+#log{width:min(600px,95%);max-height:90vh}#log li{margin:0;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px}#log ol{padding-left:25px}#log li b{color:white}#log li.done{color:var(--lime)}#log li.current{color:#dcc5ff}#log li span{display:block;margin:2px 0;font-size:13px;word-break:break-word}.ln{white-space:pre}.ln:before{width:29px;padding-right:9px;box-sizing:border-box}
+#frames{margin-bottom:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+#frames button,#tools2 button,#assets button{font-size:13px;padding:8px}.selected{border-color:var(--purple);color:#dbceff;background:#403460}
+#tools2,#assets{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#assets button{flex:1 0 41%}
+#designTip,#mapTip{margin-top:10px;padding:10px;font-size:14px;color:#ffdb9e;background:#332d26;border-radius:8px}
+#result{background:#23342a;padding:15px;border-radius:12px;margin-top:14px;color:var(--lime)}#result p{color:#d5f6db;font-size:14px;margin:5px 0 15px}
+#labbar{padding:12px 16px;font-size:14px;color:#d6c8ff;min-height:50px}
+#game.build{cursor:crosshair;touch-action:manipulation}input[type=range]{accent-color:var(--purple);width:102px}#state{max-width:55%}
+#answer,#why{min-height:74px}.code.compact{font-size:clamp(13px,1.15vw,16px)}
+@media(max-width:780px){.track{min-width:90px}.step{justify-content:center}.step b{font-size:12px}.code.compact{font-size:14px}#count{font-size:12px}}
+@media(max-width:440px){h1{font-size:22px}.mini{gap:3px}.mini button{font-size:12px}.track{min-width:80px}}
+.code.compact{overflow-x:auto}.code.compact .ln{min-width:max-content}.code.compact .edit{min-width:0}.code.compact .ln input{padding-block:0}.code.compact .ln span{padding-right:6px}@media(max-width:400px){.code.compact{font-size:12px}.step b{font-size:11px}}
+</style>
+<header><div class="wrap"><div class="row brand"><svg viewBox="0 0 13 11"><path fill-rule="evenodd" d="M2 0h2v2h5V0h2v2H9v1h2v1h1v1h1v4h-2V7h-1v3H8V8H5v2H3V7H2v2H0V5h1V4h1V3h2V2H2ZM3 5v2h2V5ZM8 5v2h2V5Z"/></svg><div>Pixel<b>Lab</b></div></div><span>Desarrollo de videojuegos</span><button onclick="guide.showModal()"><i data-ico="help"></i>Cómo jugar</button></div></header>
+<main class="wrap"><div class="spaced top"><h1>Salto entre islas</h1><div><button class="text" id="count" onclick="journal()"></button><div class="track"><i id="meter"></i></div></div></div>
+<div class="grid"><section><div class="panel"><div id="world"><canvas id="game" width="768" height="432" tabindex="0" aria-label="Plataformas. Usa flechas para moverte y espacio para saltar."></canvas><div class="hud"><i class="coin"></i><span id="coins">0 / 2</span></div><button id="restart" title="Volver al punto de control" aria-label="Volver al punto de control"><i data-ico="reset"></i></button><div id="toast" hidden role="status"></div></div>
+<div class="spaced controls"><div class="row"><button class="key" data-k="ArrowLeft" aria-label="Izquierda">←</button><button class="key" data-k="ArrowRight" aria-label="Derecha">→</button><small>Mover</small><button class="key" data-k="Space">Espacio</button><small>Saltar</small></div><button id="auto"><i data-ico="bolt"></i>Prueba automática</button></div></div>
+<div class="steps"></div><div class="spaced mini"><span id="state"></span><button class="text" onclick="journal()">Ver bitácora y retos</button></div>
+</section>
+<aside class="panel">
+<div class="label" id="tag"></div><h2 id="title"></h2><p id="brief" class="brief"></p>
+<div id="coding">
+<div class="editor"><div class="row file"><i data-ico="code"></i><b id="file">jugador.gd</b><span>GDScript guiado</span></div>
+<div class="code"></div></div><p class="note" id="note" aria-live="polite"></p>
+<button id="apply" class="main"><i data-ico="play"></i>Aplicar y jugar</button><div class="tools"><button class="text" id="hint"><i data-ico="light"></i><span id="hintlabel">Dame una pista</span></button><button class="text" id="restore"><i data-ico="reset"></i>Restaurar línea</button></div><div id="tips" hidden></div>
+</div>
+<div id="art" hidden><div id="frames" hidden></div><div class="row"><div><canvas id="draw" width="256" height="256" aria-label="Dibuja sobre el zorro"></canvas></div><div id="colors"></div></div><div class="tools"><button id="undo" class="text">Deshacer</button><button class="text" id="original">Restaurar</button></div><p class="note" id="edited"></p><button class="main" id="finish">Correr a la bandera</button></div>
+<div id="build" hidden>
+<div id="tools2"></div>
+<p class="note" id="mapNote" aria-live="polite"></p>
+<button class="main" id="testMap">Probar recorrido</button>
+<div class="tools"><button class="text" id="helpMap">Dame una pista</button><button class="text" id="clearMap">Limpiar</button></div>
+<div id="mapTip" hidden></div>
+</div>
+<div id="result" hidden role="status"><b>✓ Reto superado</b><p id="feedback"></p><button id="next" class="main">Siguiente reto →</button></div>
+<div id="end" hidden><div class="answer">
+<label>Nombre o iniciales<input id="author" maxlength="60" placeholder="Escribe aquí"></label>
+<label>¿Qué cambiaste para saltar más alto y para avanzar más lejos?<textarea id="answer" rows="2" placeholder="Compara dos intentos."></textarea></label>
+<label>¿En qué se diferencian el coyote time y el jump buffer? Da un ejemplo de cada uno.<textarea id="why" rows="3"></textarea></label></div>
+<button class="main" id="download">Descargar evidencia (.txt)</button>
+<p class="note" id="saved" role="status"></p>
+<div id="assets"></div><img id="preview" style="max-width:100%;max-height:160px;image-rendering:pixelated;background:#303448;border-radius:8px" alt="Último recurso elegido" hidden>
+<p class="note">Elige un recurso para descargarlo en PNG. Si la descarga se bloquea, haz clic derecho en la imagen y selecciona «Guardar imagen como…».</p>
+<button class="text" id="again">Empezar una actividad nueva</button>
+</div></aside></div>
+<footer>PixelLab · Simulador inspirado en Godot. Solo interpreta las instrucciones de la práctica. El progreso se guarda en este navegador cuando el almacenamiento local está disponible.</footer></main>
+<dialog id="guide"><h2>Cómo jugar</h2><ol><li>En los dos primeros retos, prueba los valores iniciales. Modifica la línea resaltada y usa <b>Prueba automática</b> o <b>Aplicar y jugar</b>. Para jugar, usa ←, → y espacio.</li><li>En los demás ejercicios de código, pulsa <b>Ejecutar prueba</b> para ver el resultado. Si algo falla, pide hasta tres pistas.</li><li>En los retos de dibujo elige un color y pinta arrastrando. En el editor de nivel haz clic en las casillas del visor.</li><li>Usa la bitácora para consultar tus logros. Descarga la evidencia al terminar y guarda tus gráficos para usarlos en Godot.</li></ol><p>Si compartes equipo, abre la bitácora y elige «Nueva partida» antes de comenzar. Eso borra el progreso local de la partida actual.</p><button class="main" onclick="guide.close()">¡Vamos!</button></dialog>
+<dialog id="log"><div class="spaced"><h2>Bitácora de retos</h2><button onclick="$('log').close()">Cerrar</button></div><ol id="entries"></ol><div class="spaced"><button id="partial" class="text">Descargar avance</button><button onclick="startOver()" class="text">Nueva partida</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), paths={help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.2Q12 12 12 14M12 17h.01',reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7',bolt:'M13 2 4 14h7l-1 8 10-13h-8Z',jump:'M3 18Q11-9 20 14M13 12l7 3 1-7M2 21h5m9 0h6',speed:'M9 6l6 6-6 6M15 6l6 6-6 6M3 6l6 6-6 6',pen:'m4 15 12-12q1-1 2 0l3 3q1 1 0 2L8 21l-6 1zm10-10 5 5M4 15l4 6',code:'m6 6-5 6 5 6m12-12 5 6-5 6M14 3l-4 18',play:'M6 4v16l14-8Z',light:'M9 18v-2a7 7 0 1 1 6 0v2zM10 22h4'};
+document.querySelectorAll('[data-ico]').forEach(e=>e.outerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[e.dataset.ico]+'"/></svg>');
+const game=$('game'),ctx=game.getContext('2d'),bg=document.createElement('canvas');bg.width=384;bg.height=216;
+let c=bg.getContext('2d'),seed=346;
+function rnd(n){seed=seed*16807%2147483647;return Math.floor(seed/2147483647*n)}
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
+function disk(x,y,r,col){for(let i=-r;i<=r;i++){let a=Math.round(Math.sqrt(r*r-i*i));rect(x-a,y+i,2*a+1,1,col)}}
+function sky(){
+let g=c.createLinearGradient(0,0,0,195);['#443594','#8055cc','#d77edc','#ffadb2','#ffd188','#fba28c'].forEach((a,i)=>g.addColorStop(i/5,a));rect(0,0,384,216,g)
+for(let i=0;i<86;i++){let x=rnd(384),y=rnd(85);rect(x,y,1,1,'#fff1e5a3');if(i%11===0){rect(x-1,y,3,1,'#fff3d6');rect(x,y-2,1,5,'#fff3d6')}}
+for(let i=0;i<14;i++){let x=rnd(424)-45,y=23+rnd(84);for(let j=0;j<9;j++)rect(x+rnd(53),y-rnd(4)*2,5+rnd(30),1+rnd(3),'#ffc2db39')}
+disk(254,82,49,'#ffbfaa25');disk(254,82,42,'#ffdaa746')
+for(let i=-36;i<=36;i++){if(i>3&&i%6<1+Math.floor(i/16))continue;let s=Math.floor(Math.sqrt(36*36-i*i));rect(254-s,82+i,s*2,1,i<0?'#ffedac':i<15?'#ffdb84':'#ffbf88')}
+for(let [x,y,k] of [[-5,65,63],[82,91,58],[276,67,57],[150,46,36],[206,99,28],[356,42,28],[33,39,25]]){
+for(let i=0;i<12;i++){let a=rnd(k);let h=Math.max(1,Math.round(Math.sin(Math.PI*a/k)*rnd(13)));rect(x+a,y-h,5+rnd(14),h,'#fdb4ce');rect(x+a,y-h,6+rnd(10),2,'#ffddd4')}
+rect(x-4,y,k+21,2,'#ffc0d1');rect(x+11,y+4,k/2|0,1,'#ffccd3')}
+function pine(x,y,h,col){rect(x-1,y-h,2,h,col);for(let j=2;j<h*.88;j++){let w=Math.floor(j*.23*(.65+(j%5)*.1));rect(x-w,y-h+j,1+2*w,1,col)}}
+for(let j=0;j<4;j++){
+let col=['#b363b4','#8a55ae','#604397','#382d70'][j],v=rnd(4);
+for(let x=0;x<384;x+=2){let y=Math.floor(115+j*24+17*Math.cos(x/27+j*6)+9*Math.sin(x/11+j)+6*Math.sin(x/6+v)-Math.abs(x-206)*.12);rect(x,y,2,216-y,col);if(j>=1&&rnd(4)===0)pine(x,y+6,6+rnd(6+j*6),col)}
+}
+for(let i=0;i<38;i++){let x=rnd(384);pine(x,222,12+rnd(32),'#282253')}
+}
+const lands=[[0,198,350],[267,390,258],[605,768,236]]
+function island(x,y,w,deep){
+for(let i=0;i<w;i+=3){let d=Math.floor(Math.min(1,1.22-Math.abs(i/w-.5)*1.75)*deep)+rnd(7);rect(x+i,y,3,d,'#231c49');rect(x+i,y+2,3,d-6,'#39285f');for(let j=10;j<d-5;j+=6){if(rnd(3))rect(x+i,y+j,3,3+rnd(5),['#28204e','#563679','#462c6c'][rnd(3)])}}
+rect(x,y,w,7,'#183b52');rect(x-1,y,w+2,4,'#239e85');rect(x-1,y,w+2,2,'#92f487')
+for(let i=0;i<w;i+=2){let h=rnd(5);rect(x+i,y+2,2,h,'#38c38d');if(rnd(4)===0){rect(x+i,y-2,1,3,'#7cf181');rect(x+i+1,y-3,1,2,'#b0fa86')}
+if(rnd(9)===0){let d=rnd(21)+7;rect(x+i,y+3,1,d,'#2c987f');for(let j=5;j<d;j+=4)rect(x+i-rnd(2),y+j,3,2,'#46ca89')}}
+for(let i=0;i<w/14;i++){let a=x+rnd(w-3),b=y-rnd(4)-3;rect(a,b,1,y-b,'#4dc993');rect(a-1,b-1,3,2,i%2?'#ff87c1':'#ffe983')}
+}
+sky();const skyOnly=document.createElement("canvas");skyOnly.width=384;skyOnly.height=216;skyOnly.getContext("2d").drawImage(bg,0,0);island(0,175,99,95);island(133,129,62,39);island(302,118,83,130)
+const base=[
+'.......1.....1..',
+'......121...121.',
+'......132111231.',
+'......122222221.',
+'.111..122222221.',
+'14411.122121211.',
+'1442111221412441',
+'.12221134444441.',
+'.1222212333341..',
+'..1322222255511.',
+'...111222555551.',
+'.....122223441..',
+'.....132233441..',
+'.....131131131..',
+'.....11..11.11..',
+'................'].join('').split('');
+const palette=['','#211833','#ff7b30','#cb4029','#fff5d9','#54e9f2','#f875bd','#a487ff','#c1ff58','#ffcf37'];
+let pixels=base.slice(),brush=6,historyArt=[];
+function fox(context,scale,flip=false,walking=false){
+context.save();if(flip){context.translate(16*scale,0);context.scale(-1,1)}
+pixels.forEach((n,i)=>{if(n==='.')return;context.fillStyle=palette[n];let x=i%16,y=i>>4;context.fillRect((x+(walking&&y>12?(x<9?-1:1):0))*scale,y*scale,scale,scale)});context.restore()}
+let stage=0,jump=-320,speed=170,player,auto=false,keys={},air=0,dist=0,peak=0,launch=0,tries=[0,0],timer,celebrate=0;
+function toast(s,ms=2800){clearTimeout(timer);$('toast').hidden=!s;$('toast').textContent=s;timer=setTimeout(()=>$('toast').hidden=true,ms)}
+function reset(){auto=false;keys={};player={x:[70,325,651,725][stage],y:lands[Math.min(2,stage)][2],floor:Math.min(stage,2),v:0,dir:1,walk:false};air=0;document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'));$('auto').disabled=stage>1;$('apply').disabled=false}
+function paint(t){
+c=ctx;c.setTransform(2,0,0,2,0,0);c.drawImage(bg,0,0)
+for(let i=0;i<25;i++){let x=(i*61+Math.floor(t/140))%384,y=164+Math.sin(i*21+t/800)*31;rect(x,y,1,1,'#f9ff97')}
+let wave=Math.sin(t/200);rect(363,77,2,41,'#392249');rect(363,77,1,41,'#fff3dc');rect(362,75,4,4,'#ffd057')
+for(let i=0;i<22;i++){let h=Math.floor(Math.sin(i*.31+t/260)*1.5);rect(362-i,80+h,1,13,'#b32868');rect(362-i,80+h,1,11,'#ff4877');if(i%8<4)rect(362-i,82+h,1,3,'#ffe8cc')}
+for(let i=stage;i<2;i++){let x=[162,325][i],y=[111,100][i]+Math.round(wave*2);disk(x,y,12,'#fff07928');disk(x,y,8,'#9b493e');disk(x,y-1,7,'#fff6a3');disk(x,y-1,6,'#ffb526');rect(x-2,y-5,4,8,'#ef7a1c');rect(x-1,y-5,2,7,'#ffe978');rect(x-6,y-6,2,2,'#fff');rect(x+9,y-7,3,1,'#fff');rect(x+10,y-8,1,3,'#fff')}
+if(stage<2){let x=[162,325][stage],y=[86,75][stage]+Math.round(wave*2);for(let j=0;j<5;j++)rect(x-5+j,y+j,11-j*2,2,'#fffcec')}
+let p=player;if(p.floor>=0)rect(p.x/2-10,p.y/2-1,20,2,'#14304980')
+c.setTransform(1,0,0,1,Math.round(p.x)-24,Math.round(p.y)-45+(p.floor>=0&&!p.walk&&wave>0?1:0));fox(c,3,p.dir<0,p.walk&&wave>0)
+c.setTransform(1,0,0,1,0,0)
+let age=(t-celebrate)/1000;if(celebrate&&age<1.1)for(let i=0;i<35;i++)rect(p.x+Math.cos(i*12)*age*122,p.y-23-(130+i*6)*age+300*age*age,6,6,palette[4+i%6])
+}
+function launchJump(){let p=player;if(p.floor<0||stage>=2)return;p.floor=-1;p.v=jump;air=0;peak=0;launch=p.y;dist=p.x;tries[stage]++}
+function trial(){if(stage>1)return;reset();toast('');auto=true;$('auto').disabled=true;$('apply').disabled=true;player.x=stage===0?180:373;launchJump()}
+function tick(dt){
+let p=player,dir=auto?1:(+!!keys.ArrowRight)-(+!!keys.ArrowLeft);
+if(stage===3)return;
+if(dir)p.dir=dir;p.walk=!!dir&&p.floor>=0;
+p.x=Math.max(20,Math.min(746,p.x+dir*speed*dt))
+if(p.floor>=0){let [l,r]=lands[p.floor];if(p.x<l||p.x>r){launch=p.y;dist=p.x;peak=0;p.floor=-1;p.v=0}}
+if(p.floor<0){
+let prev=p.y;p.y+=p.v*dt+500*dt*dt;p.v+=1000*dt;air+=dt;peak=Math.max(peak,launch-p.y)
+for(let i=0;i<3;i++){let [l,r,y]=lands[i];if(p.x>=l&&p.x<=r&&prev<=y&&p.y>=y&&p.v>0){p.y=y;p.floor=i;p.v=0;break}}
+if(p.y>485){let msg=stage===0?(peak<91.99?'Subiste '+Math.round(peak)+' px. Necesitas 92 px.':'Salta más cerca del borde o usa la prueba automática.'):stage===1?'Faltó distancia. Aumenta la velocidad o salta más cerca del borde.':'Vuelve a la bandera.';reset();toast(msg);return}
+}
+if(stage<2&&p.floor===stage+1&&(Math.abs(p.x-[325,651][stage])<28||auto&&p.x>=[325,651][stage])){
+record(stage===0?"var salto = "+jump:"var velocidad = "+speed);stage++;reset();show();celebrate=performance.now();toast(stage===1?'¡Primera moneda! Ahora cruza el hueco.':'¡Dos monedas! Personaliza al zorro.');return
+}
+if(stage===2&&p.x>=714){if(!$('finish').disabled){record(changes()+' píxeles editados');advance();toast('¡Primera zona completada!')}else{p.x=695;toast('Pinta al menos 4 píxeles para terminar.');keys={}}}
+}
+let last=0;function frame(t){if(stage>=3){labFrame(t);requestAnimationFrame(frame);return}let delta=Math.min(auto ? .35 : .10,(t-last)/1000);last=t;if(!paused()){while(delta>0){let d=Math.min(delta,.005);tick(d);delta-=d}paint(t)}requestAnimationFrame(frame)}
+const tips=[
+['En este juego, el eje Y crece hacia abajo. Un valor negativo impulsa al zorro hacia arriba.','Compara −320 con −400. ¿Cuál tiene mayor magnitud? Aumenta la magnitud de 40 en 40.','Prueba con var salto = -480 y observa la altura.'],
+['La velocidad indica cuántos píxeles avanza el zorro por segundo. Un número mayor te lleva más lejos durante el mismo salto.','Aumenta la velocidad en pasos de 30. El salto que ya conseguiste se conserva.','Prueba con var velocidad = 300 y compara la distancia recorrida.']
+];
+let clue=0
+function note(msg,mode=''){$('note').textContent=msg;$('note').className='note '+mode}
+function fillLine(){
+for(let i=0;i<2;i++){
+let name=['salto','velocidad'][i],v=[jump,speed][i],line=$('line'+(2+i));line.classList.toggle('edit',stage===i)
+if(stage===i){line.innerHTML='<input autocomplete="off" spellcheck="false" id="source" aria-label="Código de '+name+'" maxlength="45">';$('source').value='var '+name+' = '+v;$('source').oninput=()=>{if(auto)reset();note('Elige Aplicar y jugar o Prueba automática para ver el cambio.')};$('source').onkeydown=e=>{if(e.key==='Enter')applyCode(true)}}
+else line.innerHTML='<span><i>var</i> '+name+' = <b>'+v+'</b></span>'
+}
+}
+function applyCode(manual=false){
+if(stage>1){runCode();return}let s=$('source').value.trim().replaceAll('−','-'),m=s.match(/^var\s+(salto|velocidad)\s*=\s*(-?\d+)$/),name=stage?'velocidad':'salto'
+if(!m||m[1]!==name){note('Revisa la línea. Escribe var '+name+' = seguido de un número entero. Usa Restaurar línea si necesitas el ejemplo.','bad');return}
+let n=Number(m[2])
+if(stage===0&&(n< -550||n> -200)){note('El salto debe estar entre −550 y −200. Para subir, escribe un signo menos antes del número.','bad');return}
+if(stage===1&&(n<100||n>310)){note('La velocidad debe estar entre 100 y 310 píxeles por segundo.','bad');return}
+if(stage===0)jump=n;else speed=n
+let height=jump*jump/2000,exp=height>=22?speed*(-jump+Math.sqrt(jump*jump-44000))/1000:0
+note(stage?'Recorrido hasta la altura de la isla al bajar ≈ '+Math.round(exp)+' px. En automático partes 17 px antes del borde y necesitas 232 px.':'Altura máxima ≈ '+height.toFixed(1)+' px. La primera isla está 92 px más arriba.','good')
+$('game').focus({preventScroll:true});if(manual===true){reset();toast('Usa las flechas y salta con Espacio.')}else trial()
+}
+$('auto').onclick=()=>{if(stage<2)applyCode()};$('apply').onclick=()=>applyCode(true)
+$('restart').onclick=()=>{if(stage>=3){levelReset();return}reset();toast('De regreso en el punto de control.',1300)}
+$('restore').onclick=()=>{if(stage>1){makeCode();return}reset();if(stage===0)jump=-320;else speed=170;fillLine();note('Línea restaurada. Modifica el número y vuelve a probar.')}
+$('hint').onclick=()=>{$('tips').hidden=false;$('tips').textContent=(stage<2?tips[stage]:lab[stage].hints)[clue];clue=(clue+1)%3;$('hintlabel').textContent=clue===0?'Repetir pistas':'Otra pista'}
+function press(k,down){
+if(stage>=3){if(stage===13&&mode==="manual")levelKey(k,down);return}if(auto)return;keys[k]=down;document.querySelector('[data-k="'+k+'"]').classList.toggle('active',down);if(k==='Space'&&down)launchJump()
+}
+document.addEventListener('keydown',e=>{
+if(paused()||/INPUT|TEXTAREA/.test(e.target.tagName)||!['ArrowLeft','ArrowRight','Space'].includes(e.code))return
+if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
+e.preventDefault();if(!e.repeat)press(e.code,true)
+})
+document.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','Space'].includes(e.code))press(e.code,false)})
+window.onblur=()=>{keys={};document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'))}
+document.querySelectorAll('[data-k]').forEach(b=>{
+b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.k,true)}
+b.onlostpointercapture=()=>press(b.dataset.k,false)
+b.onclick=e=>{if(e.detail===0){press(b.dataset.k,true);setTimeout(()=>press(b.dataset.k,false),160)}}
+})
+palette.forEach((v,i)=>{let b=document.createElement('button');b.title=['Borrador','Contorno','Naranja','Rojo','Crema','Cian','Rosa','Violeta','Verde','Amarillo'][i];b.setAttribute('aria-label',b.title);if(i===0)b.textContent='×';else b.style.background=v;b.classList.toggle('chosen',brush===i);b.onclick=()=>{brush=i;document.querySelectorAll('#colors button').forEach(z=>z.classList.toggle('chosen',z===b))};$('colors').appendChild(b)})
+function save(url,name){let a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove()}
+const names=['Altura','Velocidad','Personaje','Gravedad','Coleccionable','Puntuación','Puerta lógica','Enemigo','Animación','Coyote time','Jump buffer','Terreno','Plataformas','Nivel final']
+const titles=['Salta más alto','Llega más lejos','Diseña tu personaje','Ajusta la gravedad','Dibuja una gema','Suma los puntos','Programa la puerta','Patrulla la isla','Anima al zorro','Salta tras el borde','Anticipa el salto','Diseña el terreno','Construye el camino','Completa tu nivel','¡14 retos superados!']
+const briefs=[
+'El zorro necesita subir <strong>92 píxeles</strong> para alcanzar la primera moneda. Usa <strong>Prueba automática</strong> y cambia el número de <strong>salto</strong> en la línea 2.',
+'El hueco mide <strong>215 píxeles</strong>. Conserva el salto y cambia <strong>velocidad</strong> en la línea 3 para alcanzar la segunda moneda.',
+'Elige un color y pinta al menos <strong>4 píxeles</strong>. Prueba a cambiar la bufanda o las orejas. Después corre a la bandera.',
+'Con un impulso fijo de −480, haz que el salto alcance entre <strong>130 y 150 píxeles</strong>. Ajusta la gravedad para que los pies del zorro lleguen a la franja verde sin rebasarla.',
+'Dibuja un objeto que quieras coleccionar. Usa <strong>3 colores y 20 píxeles visibles</strong> como mínimo. Deja el fondo transparente. Verás tus gemas en los siguientes retos.',
+'El zorro recoge 3 gemas. Cada una debe sumar lo mismo y el total debe ser <strong>30 puntos</strong>. Corrige la operación de la línea resaltada.',
+'La puerta debe abrirse con <strong>3 gemas o más</strong>. Corrige la comparación. El simulador la probará con 0, 1, 2, 3 y 4 gemas.',
+'El enemigo se sale de la plataforma. Corrige la multiplicación para que cambie de sentido en <strong>ambos bordes</strong> sin alterar su rapidez.',
+'Crea el paso de una animación WALK. Edita el <strong>segundo fotograma</strong> del zorro. Cambia 6 píxeles o más, al menos 2 en las cuatro filas inferiores. Observa el ciclo y ajusta los FPS.',
+'El jugador pulsa salto <strong>100 ms después</strong> de abandonar la isla. Programa una tolerancia que acepte ese salto, pero rechace uno 180 ms después. Escribe el tiempo en segundos.',
+'Ahora pulsa salto <strong>80 ms antes</strong> de aterrizar. Guarda esa pulsación hasta tocar el suelo. Una pulsación 150 ms antes debe caducar. Usa segundos.',
+'Diseña una pieza repetible de suelo. Cambia <strong>12 píxeles</strong> o más. Pinta al menos 4 de ellos en las dos filas de arriba y 4 en el resto. Mantén la fila superior sólida.',
+'Coloca una plataforma en cada columna central del visor. Usa al menos <strong>dos alturas</strong> entre las tres. Entre plataformas vecinas puedes subir o bajar una fila como máximo.',
+'Coloca una <strong>gema</strong> justo encima de cada plataforma central y una <strong>bandera</strong> sobre la última isla. Luego recoge las tres y llega a la meta. Puedes jugar o probar el recorrido automáticamente.',
+'Tu nivel está completo. Explica lo que descubriste, descarga la bitácora y guarda tus diseños para usarlos en Godot.']
+const lab={
+3:{file:'fisica.gd',lines:['var salto = -480','var gravedad = 1200','# Movimiento vertical','velocity.y += gravedad * delta'],row:1,rule:'Escribe un entero de 600 a 1600.',hints:['La gravedad atrae al zorro hacia abajo. ¿Qué pasará si la reduces?','Disminuye el valor en pasos de 100 y observa la altura máxima.','Prueba var gravedad = 820. Compara la altura con el valor inicial.']},
+5:{file:'gema.gd',lines:['var puntos = 0','func recoger():','puntos = 5'],row:2,rule:'Edita la operación y el número. Usa un entero de 0 a 50.',hints:['Con = asignas un valor nuevo y pierdes los puntos anteriores.','Usa += para sumar. Divide la meta entre las tres gemas.','Escribe puntos += 10. Verás 10, 20 y 30.']},
+6:{file:'puerta.gd',lines:['func revisar(gemas):','if gemas == 3:','        abrir_puerta()','    else:','        cerrar_puerta()'],row:1,rule:'Prueba ==, !=, <, >, <= o >=. Conserva los dos puntos al final.',hints:['La igualdad funciona con tres, pero falla con cuatro.','Necesitas incluir el límite y todos los valores superiores.','Usa if gemas >= 3: o una comparación equivalente.']},
+7:{file:'enemigo.gd',lines:['var direccion = 1','func al_llegar_al_borde():','direccion *= 1'],row:2,rule:'Cambia el factor de multiplicación. Prueba enteros de −2 a 2.',hints:['La dirección vale 1 al ir a la derecha y −1 al ir a la izquierda.','Busca un número que convierta 1 en −1 y −1 en 1.','Escribe direccion *= -1 para invertir el signo en cada borde.']},
+9:{file:'jugador.gd',lines:['# Tiempo tras salir del suelo','var coyote = 0.04','if tiempo_fuera <= coyote:','    saltar()'],row:1,rule:'Usa un decimal entre 0 y 0.30 con punto. 1 s equivale a 1000 ms.',hints:['Esta ventana de tiempo empieza al salir del borde.','Divide 100 entre 1000. El resultado debe ser menor que 0.18.','Prueba var coyote = 0.12. Acepta 100 ms y rechaza 180 ms.']},
+10:{file:'jugador.gd',lines:['# Tiempo que dura la orden','var buffer = 0.02','if piso and espera <= buffer:','    saltar()'],row:1,rule:'Escribe de 0 a 0.30 segundos. Usa punto decimal.',hints:['La pulsación se guarda antes del contacto con el suelo.','Elige al menos 0.08 s y menos de 0.15 s.','Prueba var buffer = 0.10. La orden sigue activa al aterrizar.']}}
+const storeKey='PixelLab-Islas-14-v1', artStages=[2,4,8,11], isArt=()=>artStages.includes(stage)
+let logbook=[],gem=Array(256).fill('.'),walk=null,tile=Array.from({length:256},(_,i)=>i<16?'8':i<48?'5':(i+Math.floor(i/16))%7===0?'7':'1'),fps=5,rows=[4,null,null,null,4],collect=[false,false,false],flag=false,mode='',tool='gem',artFrame=1,designBase=[],localOK=true,run=null,winner=false,attempt=0,sceneTime=0,level=null,prevTime=0,clueMap=0;
+const tileBase=tile.slice(),controls=document.querySelector('.controls'),codeBox=document.querySelector('.code'),openingCode='<div class="ln" data-i="1"><em id="comment"></em></div><div id="line2" class="ln" data-i="2"></div><div id="line3" class="ln" data-i="3"></div><div class="ln" data-i="4"><span><i>var</i> gravedad = <b>1000</b></span></div>'
+controls.insertAdjacentHTML('afterend','<div id="labbar" hidden></div>')
+$('art').insertAdjacentHTML('beforeend','<details id="designTip"><summary>Idea de diseño</summary><p></p></details>')
+function paused(){return $('guide').open||$('log').open}
+function persist(){
+try{localStorage.setItem(storeKey,JSON.stringify({stage:logbook.length,logbook,pixels,gem,walk,tile,rows,collect,flag,jump,speed,fps,tries,answer:$('answer').value,why:$('why').value,author:$('author').value}));localOK=true}catch{localOK=false}
+$('state').textContent=localOK?'✓ Avance guardado en este navegador':'Sin guardado local. Mantén la pestaña abierta.'
+}
+function resume(){try{let d=JSON.parse(localStorage.getItem(storeKey));if(d&&d.stage===d.logbook.length&&d.stage<=14&&d.pixels.length===256){
+({stage,logbook,pixels,gem,walk,tile,rows,collect,flag,jump,speed,fps,tries}=d);for(let k of ['answer','why','author'])$(k).value=d[k]||''}}catch{}}
+function startOver(){if(confirm('¿Borrar la partida de este navegador y comenzar desde el primer reto? Descarga tu avance antes de continuar.')){try{localStorage.removeItem(storeKey)}catch{}location.reload()}}
+function journal(){let ol=$('entries');ol.replaceChildren();names.forEach((n,i)=>{let li=document.createElement('li'),a=document.createElement('b'),b=document.createElement('span');li.className=logbook[i]?'done':stage===i?'current':'';a.textContent=n;b.textContent=logbook[i]?'✓ '+logbook[i].text:stage===i?'En curso':'Pendiente';li.append(a,b);ol.append(li)});$('log').showModal()}
+function record(text){if(logbook.length!==stage)return;logbook.push({text,attempts:stage<2?tries[stage]:attempt});progress();persist()}
+function progress(){
+let n=logbook.length;$('count').textContent=n+' de 14 retos';$('meter').style.width=(100*n/14)+'%'
+let left=Math.min(11,Math.max(0,stage-1));document.querySelector('.steps').innerHTML=names.slice(left,left+3).map((s,i)=>{let k=i+left;return '<div class="step '+(k<n?'ok':k===stage?'on':'')+'"><svg viewBox="0 0 24 24"><path d="'+paths[[2,4,8,11,12,13].includes(k)?'pen':k===0?'jump':k===1?'speed':'code']+'"/></svg><div><small>'+(k<n?'✓ LISTO':'RETO '+String(k+1).padStart(2,'0'))+'</small><b>'+s+'</b></div></div>'}).join('')
+}
+function advance(){stage=logbook.length;show()}
+function success(text,why){
+if(winner)return;winner=true;record(text);$('feedback').textContent=why;$('result').hidden=false;$('next').textContent=stage===13?'Ver mi entrega →':'Siguiente reto →'
+for(let id of ['coding','art','build'])$(id).hidden=true
+controls.hidden=true;$('restart').hidden=true;$('labbar').hidden=false;$('labbar').textContent='✓ '+names[stage]+' · '+text;game.classList.remove('build')
+}
+$('next').onclick=advance
+function show(){
+winner=false;attempt=0;run=null;mode='';keys={};sceneTime=0;prevTime=0;clue=0;clueMap=0;historyArt=[];auto=false;toast('');progress()
+$('title').textContent=titles[stage];$('brief').innerHTML=briefs[stage];$('tag').textContent=stage===14?'PROYECTO COMPLETO':'RETO '+String(stage+1).padStart(2,'0')+' / 14  ·  '+(stage>=12?'NIVEL':isArt()?'DISEÑO':'CÓDIGO')
+$('coding').hidden=stage>=12||isArt();$('art').hidden=!isArt();$('build').hidden=stage!==12&&stage!==13;$('result').hidden=true;$('end').hidden=stage!==14
+$('auto').hidden=stage>=2;controls.hidden=stage>=3;$('restart').hidden=stage>=3;$('labbar').hidden=stage<3;document.querySelector('.hud').hidden=stage>=3;$('coins').textContent=Math.min(stage,2)+' / 2'
+$('hintlabel').textContent='Dame una pista';$('tips').hidden=true;game.classList.toggle('build',stage===12||stage===13)
+if(stage<3)reset()
+if(stage<2){codeBox.innerHTML=openingCode;$('comment').textContent=stage?'# Avance horizontal':'# Impulso vertical';fillLine();note(stage?'Usa un entero entre 100 y 310.':'Usa un entero entre −550 y −200. Conserva el signo negativo.')}
+if(lab[stage])makeCode()
+if(isArt())openArt()
+if(stage>=12)prepareMap()
+if(stage===14)finishPage()
+persist()
+}
+function makeCode(){
+let spec=lab[stage];run=null;$('apply').disabled=false;$('file').textContent=spec.file;$('apply').textContent='▷  Ejecutar prueba'
+codeBox.className='code compact';codeBox.replaceChildren()
+spec.lines.forEach((s,i)=>{let line=document.createElement('div');line.className='ln';line.dataset.i=i+1
+if(i===spec.row){let field=document.createElement('input');field.id='source';field.value=s;field.maxLength=48;field.autocomplete='off';field.spellcheck=false;field.setAttribute('aria-label','Línea de código');field.onkeydown=e=>{if(e.key==='Enter')runCode()};field.oninput=()=>{run=null;$('apply').disabled=false;note(spec.rule);$('labbar').textContent='Ejecuta la prueba para aplicar el cambio.'};line.classList.add('edit');if([5,6,7].includes(stage))field.style.paddingLeft='4ch';line.appendChild(field)}
+else{let span=document.createElement(s.startsWith('#')?'em':'span');span.textContent=s;line.append(span)}
+codeBox.append(line)})
+note(spec.rule);$('labbar').textContent='Prueba el código inicial, observa el resultado y corrige la línea resaltada.'
+}
+function runCode(){
+if(!lab[stage]||winner||run?.active)return
+const s=$('source').value.trim().replaceAll('−','-'),spec=lab[stage]
+const rules={3:/^var\s+gravedad\s*=\s*(\d+)$/,5:/^puntos\s*(\+=|-=|=)\s*(\d+)$/,6:/^if\s+gemas\s*(==|!=|>=|<=|>|<)\s*(\d+)\s*:$/,7:/^direccion\s*\*=\s*(-?\d+)$/,9:/^var\s+coyote\s*=\s*(\d+(?:\.\d+)?)$/,10:/^var\s+buffer\s*=\s*(\d+(?:\.\d+)?)$/}
+let m=s.match(rules[stage]);if(!m){note('Revisa la forma de la línea. El ejemplo inicial es «'+spec.lines[spec.row]+'». '+spec.rule,'bad');return}
+let n=Number(m[m.length-1]),op=m[1],ok=false,fail='',done='',duration=2.2,data=[]
+if(!Number.isFinite(n)||stage===3&&(n<600||n>1600)||stage===5&&n>50||stage===6&&n>99||stage===7&&Math.abs(n)>2||stage>=9&&n>.30){note(stage===6?'Usa una cantidad entre 0 y 99.':spec.rule,'bad');return}
+if(stage===3){let h=115200/n;ok=h>=130&&h<=150;done='Al reducir la gravedad, el zorro alcanza '+h.toFixed(1)+' px con el mismo impulso.';fail='Altura de '+h.toFixed(1)+' px. '+(h<130?'Reduce la gravedad.':'Te pasaste. Aumenta la gravedad.')}
+if(stage===5){data=[0,1,2,3].map(k=>k===0?0:op==='='?n:(op==='+='?k:-k)*n);ok=data[3]===30&&op==='+=';done='Cada gema suma 10. La variable conserva el puntaje anterior.';fail='Marcador final de '+data[3]+'. '+(op==='='?'Estás reemplazando los puntos.':op==='-='?'Estás restando puntos.':'Reparte 30 puntos entre 3 gemas.')}
+if(stage===6){data=[0,1,2,3,4].map(k=>({'==':k===n,'!=':k!==n,'>=':k>=n,'<=':k<=n,'>':k>n,'<':k<n})[op]);let i=data.findIndex((v,k)=>v!==(k>=3));ok=i===-1;duration=3;done='La puerta queda cerrada con 0, 1 y 2 gemas. Con 3 o 4 se abre.';fail='Con '+i+' gemas la puerta debe estar '+(i>=3?'abierta.':'cerrada.')+' Revisa el límite y el operador.'}
+if(stage===7){ok=n===-1;done='Al multiplicar por −1 en ambos extremos, el enemigo mantiene su rapidez y cambia de sentido.';fail=n===0?'Ahora se queda quieto. Usa un factor distinto de cero.':Math.abs(n)>1?'Cambió su rapidez. Conserva la magnitud de la dirección.':'El enemigo siguió de frente. Invierte el signo.';duration=3.4}
+if(stage>=9){let low=stage===9?100:80,high=stage===9?180:150;data=[n>=low/1000,n>=high/1000];ok=data[0]&&!data[1];done='Con '+Number((n*1000).toFixed(2))+' ms, el juego acepta la primera pulsación y descarta la segunda.';fail=!data[0]?'Se perdió la pulsación de '+low+' ms. Aumenta el tiempo.':'Se aceptó también la de '+high+' ms. Acorta el tiempo.';duration=4}
+run={s,n,op,ok,fail,done,duration,data,time:0,active:true};attempt++;$('apply').disabled=true;note('Prueba en curso…');$('labbar').textContent='Observa el visor.'
+}
+function currentArt(){return stage===2?pixels:stage===4?gem:stage===8?(artFrame?walk:pixels):tile}
+function setArt(a){if(stage===2)pixels=a;else if(stage===4)gem=a;else if(stage===8)walk=a;else tile=a}
+function changes(){return currentArt().reduce((s,v,i)=>s+(v!==designBase[i]),0)}
+function pix(context,data,size,ox=0,oy=0,flip=false){data.forEach((v,i)=>{if(v==='.'){return}context.fillStyle=palette[v];context.fillRect(ox+(flip?15-i%16:i%16)*size,oy+(i>>4)*size,size,size)})}
+function openArt(){
+if(stage===8&&!walk)walk=pixels.slice()
+$('draw').setAttribute('aria-label',titles[stage]);artFrame=1;designBase=stage===2?base:stage===4?Array(256).fill('.'):stage===8?pixels:tileBase
+$('designTip').open=false;$('designTip').querySelector('p').textContent=({2:'Prueba otro color para la bufanda y la punta de la cola.',4:'Dibuja un rombo con borde violeta, relleno azul y un reflejo blanco. Usa × para borrar.',8:'Con × borra la punta de una pata y píntala una casilla hacia adelante. Mueve también la cola. El primer fotograma es tu referencia.',11:'Cambia el pasto por una franja de nieve y agrega piedras de otro color en la parte inferior.'})[stage]
+$('frames').hidden=stage!==8
+if(stage===8){$('frames').innerHTML='<button id="f1">1 · Base</button><button id="f2" class="selected">2 · Paso</button><input aria-label="Fotogramas por segundo" type="range" id="fps" min="2" max="10" value="'+fps+'"><b id="rate">'+fps+' FPS</b>'
+$('fps').oninput=()=>{fps=+$('fps').value;$('rate').textContent=fps+' FPS';persist()}
+for(let i=0;i<2;i++)$('f'+(i+1)).onclick=()=>{artFrame=i;$('f1').classList.toggle('selected',!i);$('f2').classList.toggle('selected',!!i);renderArt()}}
+$('finish').textContent=stage===2?'Correr a la bandera':stage===8?'Guardar animación':'Guardar diseño'
+$('labbar').textContent=({2:'',4:'Vista previa · Tu gema aparecerá en el juego.',8:'Vista previa · WALK en dos fotogramas',11:'Vista previa · Tu bloque se repite en cada plataforma.'})[stage]
+renderArt()
+}
+function renderArt(){
+let a=$('draw').getContext('2d'),data=currentArt();a.clearRect(0,0,256,256);pix(a,data,16);a.fillStyle='#ffffff35';for(let x=0;x<256;x+=16){a.fillRect(x,0,1,256);a.fillRect(0,x,256,1)}
+let n=changes(),visible=data.filter(v=>v!=='.').length,colors=new Set(data.filter(v=>v!=='.')).size,ok=false,msg=''
+if(stage===2){ok=n>=4&&visible>=15;msg=n+' píxeles modificados. '+(ok?'¡Listo para correr!':n<4?'Cambia al menos 4.':'Deja al menos 15 píxeles visibles.')}
+if(stage===4){ok=n>=20&&colors>=3&&n<256;msg=n+' píxeles (mín. 20) · '+colors+' colores (mín. 3).'+(n===256?' Borra parte del fondo con ×.':'')}
+if(stage===8){let feet=data.slice(192).filter((v,i)=>v!==pixels[192+i]).length;ok=artFrame&&n>=6&&feet>=2&&visible>=15;msg=!artFrame?'Referencia de solo lectura. Selecciona 2 · Paso para editar.':n+' cambios (mín. 6) · '+feet+' abajo (mín. 2).'+(visible<15?' Deja al menos 15 píxeles visibles.':'')}
+if(stage===11){let top=data.slice(0,32).filter((v,i)=>v!==tileBase[i]).length,solid=!data.slice(0,16).includes('.');ok=solid&&n>=12&&top>=4&&n-top>=4;msg=n+' cambios (mín. 12) · Arriba '+top+'/4 · Abajo '+(n-top)+'/4.'+(solid?'':' Rellena la fila superior.')}
+$('edited').textContent=msg;$('edited').className='note'+(ok?' good':'');$('finish').disabled=!ok;$('undo').disabled=!historyArt.length||!artFrame;$('original').disabled=!artFrame
+}
+function stamp(e){let b=$('draw').getBoundingClientRect(),x=Math.floor(16*(e.clientX-b.left)/b.width),y=Math.floor(16*(e.clientY-b.top)/b.height);if(x<0||x>=16||y<0||y>=16||!artFrame)return;currentArt()[16*y+x]=brush?String(brush):'.';renderArt()}
+$('draw').onpointerdown=e=>{if(!artFrame)return;e.preventDefault();$('draw').setPointerCapture(e.pointerId);if(historyArt.length>60)historyArt.shift();historyArt.push(currentArt().slice());stamp(e)}
+$('draw').onpointermove=e=>{if($('draw').hasPointerCapture(e.pointerId))stamp(e)}
+$('draw').onlostpointercapture=persist
+$('undo').onclick=()=>{if(historyArt.length)setArt(historyArt.pop());renderArt();persist()}
+$('original').onclick=()=>{historyArt.push(currentArt().slice());setArt(designBase.slice());renderArt();persist()}
+$('finish').onclick=()=>{if($('finish').disabled)return;if(stage===2){reset();auto=true;return}
+success($('edited').textContent+(stage===8?' '+fps+' FPS.':''),({4:'Tu gema ya está en el juego. Ahora decide cuánto vale.',8:'El cambio de postura entre las dos imágenes crea un ciclo de movimiento.',11:'Usaremos este bloque en las plataformas de tu nivel.'})[stage])}
+function backdrop(){c=ctx;c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.drawImage(skyOnly,0,0,768,432)}
+function block(x,y,w,h=96){rect(x,y,w,h,'#261e4b');rect(x,y,w,16,'#22967b');rect(x,y,w,6,'#a1f582')
+for(let i=x;i<x+w-9;i+=11){rect(i,y+6,7,5+i%9,'#48d492');rect(i,y+20+(i*17%23),8,8,'#4d3173');rect(i,y+50+(i*13%24),7,6,'#3a295d')}}
+function caption(txt,x=384,y=38,color='#fff'){c.save();c.font='bold 19px system-ui';let w=Math.ceil(c.measureText(txt).width)+30;c.fillStyle='#19142edb';c.fillRect(x-w/2,y-19,w,36);c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y);c.restore()}
+function avatar(x,y,go=false,left=false,size=3){let d=go&&walk&&Math.floor(sceneTime*fps)%2?walk:pixels;pix(c,d,size,Math.round(x)-8*size,Math.round(y)-15*size,left)}
+function rock(x,y,size=2){pix(c,gem,size,x-8*size,y-8*size)}
+function gate(x,open){rect(x-39,225,78,125,'#33234f');rect(x-32,231,64,119,open?'#80ffe2':'#9c4380');for(let i=0;i<5&&!open;i++)rect(x-27+12*i,231,6,119,'#612752');rect(x-46,220,92,12,open?'#aefe82':'#ff7eac')}
+function bug(x,y,left){let d=['..1.....1..','...15551...','..5555555..','.555555555.','.511555115.','.544555445.','15555555551','..11...11..'];d.forEach((r,i)=>[...r].forEach((v,j)=>{if(v!=='.')rect(x-27+j*5,y-40+i*5,5,5,palette[v])}));caption(left?'←':'→',x,y-70)}
+function demo(){
+backdrop();let r=run,u=r?Math.min(1,r.time/r.duration):0,t=r?r.time:0;
+if(stage===3){
+block(0,350,768);rect(0,200,768,20,'#9aff7db8');rect(0,200,768,2,'#caff8d');rect(0,219,768,2,'#caff8d')
+let v=r?r.n:1200,y=350-Math.max(0,480*t-v*t*t/2);avatar(308,y)
+caption('Meta · 130 a 150 px',583,181);caption('Altura máxima · '+(r?(115200/v).toFixed(1):'—')+' px')
+if(r)rect(220,350-115200/v,176,3,'#fff')
+}else if(stage===4||stage===5){
+block(0,350,768);let x=95+u*584,k=0;for(let i=0;i<3;i++){let cx=240+i*166;if(x>=cx)k++;else rock(cx,315+Math.round(Math.sin(sceneTime*4+i)*4),3)}
+avatar(x,350,true);caption(stage===4?'Objeto coleccionable':'Gemas  '+k+' / 3     ·     Puntos  '+(r?r.data[k]:0))
+if(stage===4&&!gem.some(v=>v!=='.'))caption('Dibuja en la cuadrícula para empezar',384,185)
+}else if(stage===6){
+block(0,350,768);let i=Math.min(4,Math.floor(5*u)),open=!!r&&r.data[i];avatar(127,350);gate(612,open)
+for(let j=0;j<i;j++)rock(231+j*77,307);caption('Gemas  '+i+'     ·     Puerta '+(open?'abierta':'cerrada'))
+for(let j=0;j<5;j++)caption(j+' '+(!r||j>i?'…':r.data[j]===(j>=3)?'✓':'✕'),222+j*81,116,!r||j>i?'white':r.data[j]===(j>=3)?'#c1fa74':'#ffa7a7')
+}else if(stage===7){
+block(164,302,440,130);let d=u*700,n=r?r.n:1,x=380+d,dir=1,y=302,hits=0
+if(d>=192){hits=1;dir=n;x=572+(d-192)*n;if(x<=196){hits=2;dir=n*n;x=196+(196-x)*Math.abs(n)}if(x>604)y+=Math.min(220,(x-604)*2)}
+bug(Math.min(715,x),y,dir<0);caption('Dirección  '+dir+'      ·      Bordes alcanzados  '+hits+' / 2')
+}else if(stage===8){
+block(0,355,768);let z=(sceneTime*120)%1120;avatar(104+(z<560?z:1120-z),355,true,z>560,7);caption('WALK   ·   Fotograma '+(Math.floor(sceneTime*fps)%2+1)+' de 2   ·   '+fps+' FPS')
+}else if(stage===9||stage===10){
+let late=stage===9,i=t>=2?1:0,delay=(late?[100,180]:[80,150])[i],sec=delay/1000,dt=Math.min(2,t-2*i),ok=r?.data[i],x=100+dt*255,y=334
+let at=late ? .6+sec : .65-sec,hit=late?at:.65
+if(late){block(0,334,253);block(439,334,329);let fall=Math.max(0,dt-.6);if(dt>.6)y+=500*fall*fall
+if(dt>=hit&&ok){let a=dt-hit;y=Math.min(334,334+500*sec*sec-420*a+500*a*a)}}
+else{block(0,334,768);let a=dt-.65;y=dt<.65?123+500*dt*dt:ok?334-Math.max(0,420*a-500*a*a):334;if(dt>=.65&& !ok)x=266}
+avatar(x,y,true);caption('Prueba '+(i+1)+' / 2   ·   '+delay+' ms '+(late?'después del borde':'antes de aterrizar'))
+if(dt>=at)caption('Espacio   ·   '+(ok?'Salto aceptado':'Sin salto'),384,91,ok?'#c1fa74':'#ffdda4')
+if(r)caption('Ventana de '+Number((r.n*1000).toFixed(2))+' ms',385,395)
+}else if(stage===11){for(let j=0;j<3;j++)for(let i=0;i<4;i++)pix(c,tile,4,j*256+i*64,345-j*56);avatar(155,345);caption('Un bloque · 12 repeticiones')}
+}
+function labFrame(t){
+let dt=prevTime?Math.min(mode==='manual' ? .10 : .50,(t-prevTime)/1000):0;prevTime=t;if(paused())return
+sceneTime+=dt
+if(stage>=12){mapFrame(dt);return}
+if(run?.active){run.time=Math.min(run.duration,run.time+dt)
+if(run.time>=run.duration){run.active=false;$('apply').disabled=false
+if(run.ok)success(run.s,run.done);else{note(run.fail,'bad');$('labbar').textContent='Prueba '+attempt+' · Corrige la línea y vuelve a intentarlo.'}}}
+demo()
+}
+const cx=i=>80+i*152,cy=i=>114+54*rows[i]
+function readyPath(){return !rows.includes(null)&&new Set(rows.slice(1,4)).size>1&&rows.every((n,i)=>!i||Math.abs(n-rows[i-1])<=1)}
+function mapNote(t,bad=false){$('mapNote').textContent=t;$('mapNote').className='note '+(bad?'bad':'')}
+function prepareMap(){
+tool='gem';levelReset();$('mapTip').hidden=true;$('helpMap').textContent='Dame una pista'
+$('tools2').innerHTML=stage===13?'<button id="pickGem" class="selected">Gema</button><button id="pickFlag">Bandera</button><button id="erase">Borrar</button>':''
+if(stage===13){['pickGem','pickFlag','erase'].forEach((id,i)=>$(id).onclick=()=>{tool=['gem','flag','erase'][i];document.querySelectorAll('#tools2 button').forEach(b=>b.classList.toggle('selected',b.id===id))})}
+$('testMap').textContent=stage===12?'Probar recorrido':'Probar automáticamente'
+$('clearMap').textContent=stage===12?'Limpiar plataformas':'Limpiar objetos'
+$('labbar').textContent=stage===12?'Las islas de los extremos son fijas. Elige una altura en cada columna.':'Haz clic en las casillas de puntos para colocar los objetos.'
+if(stage===13&&!$('manualMap')){$('tools2').insertAdjacentHTML('afterend','<button id="manualMap" style="width:100%">Jugar con el teclado</button>');$('manualMap').onclick=()=>startMap('manual')}
+}
+function mapStatus(){
+if(stage===12){let n=rows.slice(1,4).filter(v=>v!=null).length;mapNote(n+' de 3 plataformas. Haz clic en otra fila de la misma columna para mover una plataforma.')}
+else mapNote(collect.filter(Boolean).length+' de 3 gemas · '+(flag?'Bandera colocada':'Falta la bandera')+'. Elige una herramienta y toca el visor.')
+}
+function levelReset(){
+mode='';keys={};level={x:80,y:330,v:0,floor:0,idx:0,t:0,got:[false,false,false],face:1,moving:false}
+document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'));controls.hidden=true;$('auto').hidden=true;$('restart').hidden=true;$('labbar').hidden=false;game.classList.toggle('build',stage<14&&!winner)
+if(stage<14&&!winner){$('build').hidden=false;mapStatus();$('labbar').textContent=stage===12?'Elige una altura en cada columna.':'Coloca cada objeto en la casilla sobre su plataforma.'}
+}
+game.addEventListener('click',e=>{
+if(stage<12||stage>13||winner||mode)return
+let b=game.getBoundingClientRect(),x=(e.clientX-b.left)*768/b.width,y=(e.clientY-b.top)*432/b.height,i=Math.round((x-80)/152)
+if(stage===12){let row=Math.round((y-114)/54)
+if(i<1||i>3||row<0||row>4){mapNote('Elige una casilla en las tres columnas centrales.',true);return}rows[i]=row}
+else{if(i<1||i>4||Math.abs(y-(cy(i)-39))>39){mapNote('Toca el recuadro punteado justo arriba de la plataforma.',true);return}
+if(tool==='flag'&&i!==4||tool==='gem'&&i===4){mapNote(i===4?'En la última isla va la bandera. Elige Bandera.':'Las tres islas centrales llevan una gema cada una.',true);return}
+if(i===4)flag=tool==='flag';else collect[i-1]=tool==='gem'}
+mapStatus();persist()
+})
+$('helpMap').onclick=()=>{let hints=stage===12?['Comienza cerca de la altura del suelo de los extremos.','Si una casilla queda dos filas por encima de la anterior, el zorro no llega.','Desde abajo, elige la segunda fila, luego la tercera y otra vez la segunda.']:['Selecciona Gema y toca las tres casillas centrales de puntos.','Cambia a Bandera y haz clic encima de la última isla.','La prueba automática controla el salto y recoge tus gemas. En modo manual, salta desde el centro de cada plataforma mientras avanzas.']
+$('mapTip').hidden=false;$('mapTip').textContent=hints[clueMap];clueMap=(clueMap+1)%3;$('helpMap').textContent='Otra pista'}
+$('clearMap').onclick=()=>{if(stage===12)rows=[4,null,null,null,4];else{collect=[false,false,false];flag=false}mapStatus();persist()}
+$('testMap').onclick=()=>startMap('auto')
+function startMap(which){
+attempt++
+if(rows.includes(null)){mapNote('Todavía faltan plataformas. Elige una altura en cada columna central.',true);return}
+if(new Set(rows.slice(1,4)).size<2){mapNote('El camino es plano. Usa al menos dos alturas en las tres islas centrales.',true);return}
+if(!readyPath()){let i=rows.findIndex((v,j)=>j>0&&Math.abs(v-rows[j-1])>1);mapNote('Entre las islas '+i+' y '+(i+1)+' hay más de una fila de diferencia. Ajusta la altura.',true);return}
+if(stage===13&&(!collect.every(Boolean)||!flag)){mapNote('El nivel necesita las tres gemas y una bandera. Usa las herramientas de arriba.',true);return}
+levelReset();mode=which;game.classList.remove('build');$('build').hidden=true;$('restart').hidden=false;$('labbar').hidden=which==='manual';controls.hidden=which!=='manual';$('labbar').textContent='Probando el recorrido…';game.focus({preventScroll:true})
+}
+function levelKey(k,down){
+keys[k]=down;document.querySelector('[data-k="'+k+'"]').classList.toggle('active',down)
+if(k==='Space'&&down&&level.floor>=0){level.v=-400;level.floor=-1}
+}
+function crossed(){
+mode='';keys={};document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'))
+if(stage===12){success('Filas desde arriba · '+rows.map(v=>v+1).join(' → '),'El zorro llegó a la última isla. Ahora coloca los objetos de tu nivel.')}
+else{success('3 gemas · 30 puntos · Bandera alcanzada','Tu recorrido funciona con tus dibujos, animación, terreno y objetos. Prepara tu entrega.')}
+}
+function mapTick(dt){
+let p=level
+if(mode==='auto'){
+let i=p.idx,t=p.t+=dt;let duration=(400+Math.sqrt(160000+2000*(cy(i+1)-cy(i))))/1000
+p.x=cx(i)+152*t/duration;p.y=cy(i)-400*t+500*t*t;p.moving=true
+if(t>=duration){p.idx++;p.x=cx(p.idx);p.y=cy(p.idx);p.t=0;if(p.idx<4&&stage===13)p.got[p.idx-1]=true;if(p.idx===4)crossed()}
+}else if(mode==='manual'){
+let dir=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft)
+if(dir)p.face=dir;p.moving=!!dir;p.x=Math.max(20,Math.min(748,p.x+dir*190*dt))
+if(p.floor>=0&&Math.abs(cx(p.floor)-p.x)>64){p.floor=-1;p.v=0}
+if(p.floor<0){let prev=p.y;p.y+=p.v*dt+500*dt*dt;p.v+=dt*1000
+for(let i=0;i<5;i++)if(Math.abs(p.x-cx(i))<=64&&p.v>0&&prev<=cy(i)&&p.y>=cy(i)){p.y=cy(i);p.floor=i;p.v=0;break}
+if(p.y>495){levelReset();toast('¡Vuelve a probar! También puedes usar la prueba automática.');return}}
+if(p.floor>=1&&p.floor<=3&&Math.abs(p.x-cx(p.floor))<36)p.got[p.floor-1]=true
+if(p.floor===4&&p.x>=664){if(p.got.every(Boolean))crossed();else toast('Recoge las tres gemas antes de llegar a la bandera.')}
+}}
+function mapPaint(clean=false){
+backdrop();let edit=!clean&&!mode&&!winner&&stage<14
+for(let i=0;i<5;i++){
+let x=cx(i)
+if(stage===12&&edit&&i>0&&i<4){for(let j=0;j<5;j++){let y=114+54*j;rect(x-65,y-11,130,44,'#19183382');c.strokeStyle=rows[i]===j?'#c1fa74':'#e4deff8f';c.lineWidth=2;c.strokeRect(x-65,y-11,130,44);if(rows[i]!==j){rect(x-7,y+10,14,2,'white');rect(x-1,y+4,2,14,'white')}}}
+if(rows[i]===null)continue
+let y=cy(i)
+for(let j=0;j<4;j++)pix(c,tile,2,x-64+32*j,y)
+if(i>0&&stage>=13){
+if(edit){c.setLineDash([6,4]);c.strokeStyle='#fff';c.lineWidth=2;rect(x-36,y-76,72,70,'#15163360');c.strokeRect(x-36,y-76,72,70);c.setLineDash([]);if(i<4&&!collect[i-1]||i===4&&!flag)caption('+',x,y-40)}
+if(i<4&&collect[i-1]&&(clean||!level.got[i-1]))rock(x,y-37)
+if(i===4&&flag){rect(x+8,y-73,5,73,'white');rect(x-31,y-71,40,25,'#ff406a');rect(x-24,y-66,9,8,'#fff1ae')}
+}}
+if(stage===12)for(let i of [0,4])caption(i?'Meta':'Inicio',cx(i),391)
+if(!edit&&stage>=13&&!clean)caption('Gemas  '+level.got.filter(Boolean).length+' / 3   ·   '+(level.got.filter(Boolean).length*10)+' puntos',384,35)
+if(clean)avatar(80,330);else avatar(level.x,level.y,level.moving,level.face<0)
+}
+function mapFrame(dt){while(dt>0&&mode){let d=Math.min(.006,dt);mapTick(d);dt-=d}mapPaint()}
+function downloadText(final){
+let name=$('author').value.trim(),answer=$('answer').value.trim(),why=$('why').value.trim()
+if(final&&(!name||answer.length<20||why.length<20)){$('saved').textContent='Incluye tu nombre o iniciales y dos respuestas de al menos 20 caracteres cada una.';return}
+let lines=['PIXEL LAB | SALTO ENTRE ISLAS',name||'Avance parcial',logbook.length+' de 14 retos completados','']
+logbook.forEach((r,i)=>lines.push((i+1)+'. '+names[i]+' · '+r.text+(r.attempts?' · Intentos: '+r.attempts:'')))
+lines.push('','¿Cómo cambiaste la altura y la distancia del salto?',answer,'','¿En qué se diferencian coyote time y jump buffer? Incluye ejemplos.',why)
+for(let [k,d,j] of [['Personaje',pixels,2],['Gema',gem,4],['Segundo fotograma',walk,8],['Terreno',tile,11]])if(logbook.length>j&&d)lines.push('',k,...d.join('').match(/.{16}/g))
+lines.push('',palette.map((v,i)=>i?i+' '+v:'. transparente').join('  '))
+let url=URL.createObjectURL(new Blob(['\uFEFF',lines.join('\n')],{type:'text/plain;charset=utf-8'}));save(url,'PixelLab_'+(name||'avance').replace(/[^a-zA-Z0-9_-]/g,'_')+'.txt');setTimeout(()=>URL.revokeObjectURL(url),5000)
+if(final)$('saved').textContent='Busca el archivo de texto en Descargas. Guarda también los PNG que quieras entregar.'
+}
+function makePNG(i){
+let a=document.createElement('canvas');a.width=i===4?768:i===1?64:32;a.height=i===4?432:32;let d=a.getContext('2d')
+if(i===4){mapPaint(true);d.drawImage(game,0,0);mapPaint()}
+else{pix(d,[pixels,pixels,gem,tile][i],2);if(i===1)pix(d,walk,2,32)}
+$('preview').src=a.toDataURL();$('preview').hidden=false;$('preview').style.width=i===4?'100%':i===1?'240px':'120px'
+a.toBlob(blob=>{let url=URL.createObjectURL(blob);save(url,['Mi_zorro_32x32','WALK_2x32x32','Gema_32x32','Terreno_32x32','Mi_nivel'][i]+'.png');setTimeout(()=>URL.revokeObjectURL(url),5000)})
+}
+function finishPage(){
+level.got=[true,true,true];level.x=688;$('labbar').textContent='Tu nivel · 3 gemas recogidas · 30 puntos'
+$('assets').replaceChildren();['Zorro · PNG','WALK · 2 cuadros','Gema · PNG','Terreno · PNG','Nivel · PNG'].forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>makePNG(i);$('assets').append(b)})
+}
+for(let k of ['author','answer','why'])$(k).oninput=persist
+$('partial').onclick=()=>downloadText(false);$('download').onclick=()=>downloadText(true);$('again').onclick=startOver
+resume();show();requestAnimationFrame(frame)
+
+</script></html>
