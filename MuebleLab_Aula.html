@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MuebleLab · Taller de aula</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#192538;--navy:#172234;--mut:#596980;--border:#dce2e9;--accent:#fa6927;--orange:#b63f0b;--pale:#fff3eb;--blue:#2763ac}
+body{margin:0;color:var(--ink);font:16px/1.4 "Inter","Segoe UI",Arial,sans-serif;background:#f2f5f9}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-size:14px;font-weight:550;padding:9px 12px;white-space:nowrap;transition:background .12s}button:hover{background:#eef2f7}button:disabled{opacity:.38;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #3281e8;outline-offset:1px}
+svg{display:block;flex:none}.ic{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.row,.spread,header,section h3,.brand{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}header{height:66px;background:var(--navy);color:white;padding:0 22px;position:relative;z-index:10;gap:14px}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:710;gap:9px}.brand b{color:#ff813f;font-weight:700}.brand svg{width:33px}
+header button{color:#edf2fc;height:37px}header button:hover,header button.open{background:#304057}header .icon{width:34px}header .group{display:flex;gap:2px}
+.separ{height:24px;width:1px;background:#415065;margin:0 5px}.push{flex:1}.icon{padding:6px;width:32px;height:32px;flex:none}.solid,.solid:hover{color:#211a15;background:#ff803e;font-weight:650}.solid:hover{background:#ff945e}
+.outline{border:1px solid var(--border);background:white}header .outline{background:#243247;border-color:#435068}header .outline:hover{background:#354660}
+main{height:calc(100dvh - 66px);display:grid;grid-template-columns:clamp(245px,20.5vw,314px) minmax(370px,1fr) clamp(306px,25.4vw,404px)}
+aside{background:white;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c4ceda transparent;z-index:2}
+#left{border-right:1px solid var(--border);display:flex;flex-direction:column}#right{border-left:1px solid var(--border);padding:22px}
+section{padding:19px 18px;border-bottom:1px solid var(--border)}section:last-child{border:none}h3,h2,h1,p{margin:0}h3{font-size:15px;letter-spacing:-.2px;font-weight:650}h2{font-size:20px;letter-spacing:-.55px;line-height:1.2}small,.meta,.unit{font-size:13px;color:var(--mut)}.unit,.count{font-weight:550;background:#f0f3f7;padding:2px 7px;border-radius:5px}.count{font-size:12px;color:#506079}
+#models{display:flex;gap:7px;margin-top:13px}#models button{flex:1;display:flex;flex-direction:column;gap:4px;border:1px solid var(--border);padding:8px 2px 6px;font-size:13px;min-width:0}
+#models button.chosen{background:var(--pale);border-color:var(--accent);color:var(--orange);box-shadow:inset 0 0 0 .4px var(--accent)}
+#models svg{width:100%;height:45px}
+.fields{display:grid;gap:11px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:13px}.fields.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+label{display:block;font-size:13px;color:var(--mut);font-weight:500}
+input,select{font-size:14px;background:#fff;border:1px solid #d5dce5;border-radius:7px;font-weight:500;min-width:0;color:var(--ink);padding:8px 9px;width:100%;height:36px}
+input[type=number]{font-variant-numeric:tabular-nums}label input,label select{margin-top:5px}select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23556980' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center;padding-right:26px}
+#pieces{display:flex;flex-direction:column;min-height:220px;flex:1;padding-bottom:14px}#list{overflow:auto;min-height:78px;margin:12px -7px;flex:1;scrollbar-width:thin}
+#list button{width:100%;justify-content:flex-start;height:37px;gap:10px;padding:6px 10px;font-weight:450}
+#list .chosen{background:#fff0e7;color:var(--orange);font-weight:600}
+#list svg{color:#77879a;width:21px}#list .chosen svg{color:#eb6421}
+#list span{overflow:hidden;text-overflow:ellipsis}#list small{margin-left:auto;font-size:12px;letter-spacing:.2px;color:#728096}#list .chosen small{color:var(--orange)}
+#add{width:100%;border-color:#cbd4df;min-height:37px}
+#stage{min-height:0;min-width:0;position:relative;isolation:isolate;background-color:#f2f5f9;background-image:radial-gradient(#cdd6e1 .85px,transparent 1px);background-size:19px 19px;overflow:hidden}
+canvas{display:block;touch-action:none;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}#view{position:absolute;inset:0}
+.floats{position:absolute;top:19px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.floats>*,.float{pointer-events:auto;background:white;box-shadow:0 2px 5px #1925380d,0 0 0 1px #17223416;border-radius:10px}
+.tabs,.tools{display:flex;padding:4px;gap:3px}.tabs button{padding:7px 12px;font-size:14px;border-radius:7px}.tabs .chosen{background:var(--navy);color:#fff}
+#dims{font-weight:500;padding:10px 13px}#dims.chosen{color:var(--blue);background:#f4f8ff;box-shadow:0 0 0 1px #a4bfdf}
+.tools{position:absolute;right:18px;bottom:65px;flex-direction:column}.tools button{width:34px;height:34px}.tools hr{margin:2px;border:0;border-top:1px solid var(--border)}
+#foot{position:absolute;bottom:0;width:100%;min-height:45px;border-top:1px solid var(--border);background:#fafbfd;display:flex;align-items:center;justify-content:center;font-size:13px;color:#54647a;gap:16px}
+#foot span{display:flex;gap:6px;align-items:center}#foot svg{width:16px}
+#status{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);border-radius:30px;background:#e4f8ef;color:#146546;border:1px solid #a8dfc8;padding:8px 14px;font-size:14px}
+#status.bad,.bad{background:#fff0ef;color:#bb2525;border-color:#f4aaa4}#status.warn,.warn{color:#97510d;background:#fff4d5;border-color:#eac882}
+.eyebrow{font-size:12px;letter-spacing:1.25px;text-transform:uppercase;font-weight:700;color:#66778c}.code{display:inline-block;letter-spacing:.3px;border-radius:5px;font-size:13px;color:var(--orange);padding:3px 8px;font-weight:650;background:#ffebdf}
+#partName{overflow-wrap:anywhere}#partLine{margin:8px 0 16px;gap:6px}#partLine button{color:#607087}
+#blueprint{overflow:hidden;border:1px solid #d4e0ee;border-radius:11px;position:relative;background-color:#f6faff;background-size:15px 15px;background-image:linear-gradient(to right,#dde9f77a 1px,transparent 1px),linear-gradient(to bottom,#dde9f77a 1px,transparent 1px)}
+#blueprint .tabs{border-radius:9px;width:max-content;margin:10px auto 0;background:white;border:1px solid #d9e2ef;padding:3px}
+#blueprint .tabs button{font-size:13px;padding:5px 14px;gap:6px}#blueprint .tabs svg{width:16px;height:16px}#blueprint .chosen{color:#174f9c;background:#e4efff}
+#drawing{height:clamp(166px,24vh,266px);width:100%}#drawing svg{height:100%;width:100%}
+.sub{margin-top:19px}.sub .fields{margin-top:11px}
+.axis{font-weight:700}.x{color:#c6413b}.y{color:#178858}.z{color:#2166c0}
+#actions{display:flex;gap:7px;margin:15px 0 0}#actions button{flex:1;padding:7px 6px;font-size:13px}#actions button:last-child{color:#b33232;flex:0 0 36px}
+#fusion{margin-top:18px;border-top:1px solid var(--border);padding-top:16px}#fusion h3{display:flex;align-items:center;gap:8px}#fusion h3 svg{color:#e65b16}#fusion p{font-size:14px;line-height:1.55;margin:8px 0 12px;color:#48596f}#fusion button{width:100%;font-size:14px}
+details{font-size:13px;color:var(--mut);margin-top:8px}summary{cursor:pointer}details p{margin-top:6px}
+dialog{border:0;box-shadow:0 28px 90px #131d3344;border-radius:16px;width:min(520px,94vw);max-height:90dvh;padding:24px;color:var(--ink)}
+dialog::backdrop{background:#131e3260;backdrop-filter:blur(3px)}dialog h2{font-size:21px}dialog p,dialog li{margin:12px 0;line-height:1.55;color:#40526a;font-size:15px}dialog ol,dialog ul{padding-left:22px}dialog .end{margin-top:22px;display:flex;justify-content:flex-end;gap:10px}dialog .menu{display:flex;flex-direction:column;gap:6px;margin-top:14px}dialog .menu button{justify-content:flex-start;padding:12px;white-space:normal;text-align:left}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 18px;max-width:90%;border-radius:9px;font-size:14px;z-index:30;box-shadow:0 4px 18px #0002}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}th{background:#f0f4f8}
+#mobile{display:none}
+@media(min-height:900px){section{padding:23px 21px}#list button{height:42px}.sub{margin-top:23px}#right{padding:25px}}
+@media(max-height:790px){header{height:57px}main{height:calc(100dvh - 57px)}section{padding:14px 16px}#right{padding:16px 18px}#models svg{height:37px}#list button{height:33px}.fields{gap:8px;margin-top:9px}.sub{margin-top:14px}#partLine{margin:4px 0 10px}#drawing{height:clamp(145px,22vh,180px)}#fusion{margin-top:13px;padding-top:12px}#fusion p{margin:6px 0 9px}#actions{margin-top:11px}}
+@media(max-width:1140px){main{grid-template-columns:222px 1fr 292px}#right,section{padding-left:14px;padding-right:14px}.tabs button{padding:7px 9px}.floats{left:12px;right:12px}#foot span:last-child{display:none}#status{font-size:13px}header{gap:8px;padding:0 15px}.tools{right:10px}.tools button{width:30px}}
+@media(max-width:940px){.hide{display:none}header{gap:5px}.brand{font-size:18px}main{grid-template-columns:minmax(0,1fr) 296px;grid-template-rows:100%}#stage{grid-area:1/1}aside{grid-area:1/2}body:not(.showLeft) #left,body.showLeft #right{display:none}#mobile{display:flex;padding:6px;background:white;border-bottom:1px solid var(--border);justify-content:center;gap:8px}#mobile .chosen{background:#eaf0f7}main{height:calc(100dvh - 120px)}}
+@media(max-width:380px){header .brand svg,header #redo{display:none}}@media(max-width:700px){header{height:54px;padding:0 10px;gap:4px}.brand svg{width:27px}.brand{gap:5px;font-size:17px}header button{padding:6px 8px}header .icon{width:29px}.separ,header button span{display:none}main{display:flex;flex-direction:column;height:auto}#stage{height:55dvh;min-height:365px;flex:none;order:-1}#mobile{position:sticky;top:0;z-index:5}#foot{min-height:32px}.tools{bottom:41px}#status{bottom:42px;padding:6px 9px}aside{overflow:visible}#drawing{height:214px}#pieces{min-height:0}#list{flex:auto}.floats{top:12px}.tabs button,#dims{font-size:13px;padding:7px}#models svg{height:53px}#right,section{padding:18px}dialog{padding:16px}th,td{font-size:12px;padding:6px 3px}}
+@media print{body>*:not(dialog),dialog button,dialog .end{display:none!important}dialog[open]{position:static;display:block;width:100%!important;max-width:none;max-height:none;box-shadow:none;padding:0;overflow:visible}dialog::backdrop{display:none}body,html{height:auto!important;overflow:visible!important;background:white}tr{break-inside:avoid}}
+</style></head><body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="#ff813f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 3 33 11.4 18 20 3 11.4Z" fill="#ff813f" stroke-width="1.2"/><path d="M4 17v9l11 6V22m17-5v9l-11 6V22"/></svg><span>Mueble<b>Lab</b></span></div>
+<div class="separ"></div><button id="project" title="Proyecto" aria-label="Proyecto" data-ic="folder"><span>Proyecto</span><i data-i="down"></i></button>
+<div class="separ hide"></div><div class="group"><button id="undo" class="icon" title="Deshacer (Ctrl+Z)" data-ic="undo"></button><button id="redo" class="icon" title="Rehacer (Ctrl+Y)" data-ic="redo"></button></div>
+<div class="push"></div><button id="challenge" title="Reto de ensamble" data-ic="check"><span>Reto</span></button><button id="guide" data-ic="help" title="Guía de uso"><span>Guía</span></button><button id="save" class="outline hide" data-ic="save">Guardar</button><button id="cut" class="solid" data-ic="table" title="Lista de corte"><span>Lista de corte</span></button>
+</header>
+<nav id="mobile"><button id="showModel" data-ic="layers">Mueble</button><button id="showPart" class="chosen" data-ic="box">Pieza seleccionada</button></nav>
+<main>
+<aside id="left"><section><h3>Tipo de mueble</h3><div id="models"></div></section>
+<section><div class="spread"><h3 id="generalTitle">Medidas generales</h3><span class="unit">mm</span></div><div id="general" class="fields"></div></section>
+<section id="pieces"><div class="spread"><h3>Piezas</h3><span class="count" id="count"></span></div><div id="list"></div><button class="outline" id="add" data-ic="plus">Añadir pieza</button></section></aside>
+<div id="stage">
+<canvas id="view" aria-label="Mueble en 3D. Arrastra para girar o selecciona una pieza." tabindex="0"></canvas>
+<div class="floats"><div class="tabs"><button class="chosen" id="assembly" data-ic="box">Ensamble</button><button id="explode" data-ic="layers">Despiece</button></div><button id="dims" class="chosen" data-ic="ruler" aria-pressed="true">Cotas</button></div>
+<div class="float tools"><button class="icon" id="plus" data-ic="plus" title="Acercar"></button><button class="icon" id="minus" data-ic="minus" title="Alejar"></button><button class="icon" id="fit" data-ic="fit" title="Encuadrar"></button><hr><button class="icon" id="home" data-ic="home" title="Vista inicial"></button><button id="camera" class="icon" data-ic="box" title="Vistas ortogonales"></button></div>
+<button id="status"></button><div id="foot"><span><i data-i="orbit"></i>Arrastra para girar</span><span><i data-i="mouse"></i>Rueda para zoom</span><span><i data-i="pointer"></i>Clic para seleccionar</span></div>
+</div>
+<aside id="right">
+<div class="spread"><div class="eyebrow">Pieza seleccionada</div><span class="code" id="pid"></span></div>
+<div id="partLine" class="row"><h2 id="partName"></h2><button id="rename" class="icon" data-ic="pen" title="Renombrar pieza"></button></div>
+<div id="blueprint"><div class="tabs"><button class="chosen" id="flat" data-ic="plan">Plano</button><button id="iso" data-ic="box">3D</button></div><div id="drawing"></div></div>
+<div class="sub"><div class="spread"><h3>Dimensiones</h3><span class="unit">mm</span></div><div id="sizes" class="fields three"></div></div>
+<div class="sub"><div class="spread"><h3>Posición en el mueble</h3><button id="origin" class="icon" title="Origen y ejes" data-ic="info"></button></div><div id="pos" class="fields three"></div></div>
+<div id="actions"><button id="turn" class="outline" data-ic="turn">Orientar</button><button id="copy" class="outline" data-ic="copy">Duplicar</button><button id="del" class="outline" data-ic="trash" title="Eliminar pieza"></button></div>
+<div id="fusion"><h3><i data-i="plan"></i>Modelado en Fusion</h3><p id="steps"></p><button id="dxf" data-ic="download" class="outline">Descargar DXF de la pieza</button></div>
+</aside></main>
+<dialog id="dialog"></dialog><div hidden id="toast" role="status"></div><input id="file" type="file" accept=".json" hidden>
+<script>
+
+const $=id=>document.getElementById(id),icons={
+box:'M12 2 3 7v10l9 5 9-5V7L12 2Zm0 20V12M3 7l9 5 9-5',layers:'m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V6ZM3 10h18',undo:'m9 5-6 6 6 6M3 11h11q7 0 7 8',redo:'m15 5 6 6-6 6M21 11H10q-7 0-7 8',down:'m6 9 6 6 6-6',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5m0-4v.1',save:'M4 3h13l4 4v14H3V3Zm4 0v6h8V3M8 21v-8h8v8',table:'M3 4h18v16H3ZM3 10h18M3 15h18M10 10v10',plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',home:'M3 10 12 3l9 7v10H3V10Zm6 10v-7h6v7',ruler:'m3 15 12-12 6 6L9 21l-6-6Zm4-4 2 2m1-5 2 2m1-5 2 2',orbit:'M3 13c0-6 18-6 18 0s-18 6-18 0ZM10 5q2-5 4 0m-4 14q2 5 4 0',mouse:'M5 10a7 7 0 0 1 14 0v5a7 7 0 0 1-14 0ZM12 7v4',pointer:'M4 3 20 11l-7 2-3 7L4 3Z',pen:'M4 16 17 3l4 4L8 20 3 21l1-5Zm10-10 4 4',plan:'M5 4h14v16H5ZM3 4h4v4H3ZM17 16h4v4h-4ZM9 12h6m-3-3v6',turn:'M3 11a9 9 0 1 1 2 7M3 4v7h7',copy:'M8 8h13v13H8ZM16 5V3H3v13h2',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',check:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6',warn:'M12 3 1 21h22ZM12 10v4m0 3v.1',close:'M6 6l12 12M6 18 18 6'}
+function ic(k){return '<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'}
+
+document.querySelectorAll('[data-ic]').forEach(b=>{b.insertAdjacentHTML('afterbegin',ic(b.dataset.ic));if(b.title)b.setAttribute('aria-label',b.title)})
+document.querySelectorAll('[data-i]').forEach(b=>b.outerHTML=ic(b.dataset.i))
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),num=x=>Math.round(x*1000)/1000,clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),code=p=>'P'+String(p.id).padStart(2,'0'),axes=[0,1,2],names=['Librero','Mesa','Banco'],defaults=[[340,300,140,8],[360,210,190,8],[260,145,130,8]],planes=['XY','XZ','YZ'],dirs=[[0,1,2],[0,2,1],[1,2,0]],labels=['Ancho','Alto','Fondo','Espesor']
+function build(type,d=defaults[type]){
+let [w,h,f,t]=d,ps=[]
+function board(name,o,x,y,z,l,b,e=t){let s=[];dirs[o].forEach((k,i)=>s[k]=num([l,b,e][i]));ps.push({name,id:ps.length+1,o,r:[x,y,z].map(num),s})}
+if(!type){
+let gap=(h-4*t)/3,round=x=>[w,h,f,t].every(Number.isInteger)&&gap>=2?Math.round(x):num(x),a=round(t+gap),b=num(h-t-a)
+board('Lateral izquierdo',2,0,0,0,f,h);board('Lateral derecho',2,w-t,0,0,f,h)
+board('Base',0,t,0,0,w-2*t,f);board('Repisa inferior',0,t,0,a,w-2*t,f);board('Repisa superior',0,t,0,b,w-2*t,f)
+board('Cubierta',0,t,0,h-t,w-2*t,f);board('Divisor inferior',2,round((w-t)*.62),0,t,f,num(a)-t);board('Divisor superior',2,round((w-t)*.38),0,num(b)+t,f,h-2*t-num(b))
+}else{
+board('Cubierta',0,0,0,h-t,w,f)
+let m=type===1?num(w*.055):0
+board('Pata izquierda',2,m,0,0,f,h-t);board('Pata derecha',2,w-t-m,0,0,f,h-t)
+if(type===1){board('Faldón trasero',1,m+t,f-t,h-t-num(h*.24),w-2*(m+t),h*.24);board('Faldón frontal',1,m+t,0,h-t-num(h*.15),w-2*(m+t),h*.15)}
+else board('Travesaño',1,t,(f-t)/2,h*.3,w-2*t,h*.45)
+}
+return {type,d:[...d],ps,sel:type?1:4,next:ps.length+1,custom:false}
+}
+function bounds(ps){const low=axes.map(k=>Math.min(...ps.map(p=>p.r[k]))),high=axes.map(k=>Math.max(...ps.map(p=>p.r[k]+p.s[k])));return {low,high,size:axes.map(k=>num(high[k]-low[k]))}}
+function check(ps){
+let pairs=[],contacts=[],bad=new Set(),adj=ps.map(()=>[]),loose=[]
+ps.forEach((p,i)=>ps.slice(0,i).forEach((q,j)=>{
+let d=axes.map(k=>num(Math.min(p.r[k]+p.s[k],q.r[k]+q.s[k])-Math.max(p.r[k],q.r[k])))
+if(d.every(v=>v>0)){pairs.push({p,q,d});bad.add(p.id);bad.add(q.id)}
+else if(d.every(v=>v>=0)&&d.filter(v=>v===0).length===1){adj[i].push(j);adj[j].push(i);contacts.push([p,q])}
+}))
+let floor=bounds(ps).low[2],seen=new Set(),todo=ps.map((p,i)=>p.r[2]===floor?i:-1).filter(i=>i>=0)
+while(todo.length){let i=todo.pop();if(!seen.has(i)){seen.add(i);todo.push(...adj[i])}}
+loose=ps.filter((p,i)=>!seen.has(i))
+return {pairs,bad,loose,contacts}
+}
+let model=build(0),historyBack=[],future=[],report,showDims=true,exploded=false,part3d=false,cam={a:.56,e:.36,zoom:1},pcam={a:.56,e:.5,zoom:1}
+const sel=()=>model.ps.find(p=>p.id===model.sel),local=p=>dirs[p.o].map(k=>p.s[k]),snap=()=>JSON.stringify(model)
+let tm
+function toast(s){clearTimeout(tm);$('toast').textContent=s;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,3500)}
+function remember(){historyBack.push(snap());if(historyBack.length>90)historyBack.shift();future=[]}
+function edit(cb){remember();cb();model.custom=true;render();if(model.lesson==='repisa'&&review())toast('¡Reto resuelto! La repisa encaja entre los laterales.')}
+function travel(a,b){if(!a.length)return;b.push(snap());model=JSON.parse(a.pop());render()}
+function modal(title,html,wide=false){let el=$('dialog');el.style.width=wide?'min(750px,95vw)':'';el.innerHTML='<div class="spread"><h2>'+title+'</h2><button id="close" class="icon" aria-label="Cerrar">'+ic('close')+'</button></div>'+html;$('close').onclick=()=>el.close();if(!el.open)el.showModal()}
+const closeModal=()=>$('dialog').close()
+function ask(title,msg,ok,cb){modal(title,'<p>'+msg+'</p><div class="end"><button id="cancel">Cancelar</button><button id="accept" class="solid">'+ok+'</button></div>');$('cancel').onclick=closeModal;$('accept').onclick=()=>{closeModal();cb()}}
+function resetView(){Object.assign(cam,{a:.56,e:.36,zoom:1});schedule()}
+function replace(m){remember();model=m;exploded=false;resetView();render()}
+function mobile(left){document.body.classList.toggle('showLeft',left);$('showPart').classList.toggle('chosen',!left);$('showModel').classList.toggle('chosen',left);schedule()}
+function select(id){model.sel=id;mobile(false);render()}
+
+function basis(c){
+let co=Math.cos(c.a),si=Math.sin(c.a),ce=Math.cos(c.e),se=Math.sin(c.e)
+return [[co,si*se,si*ce],[si,-co*se,-co*ce],[0,-ce,se]]}
+function corner(p,i){return axes.map(k=>p.r[k]+((i>>k)&1)*p.s[k])}
+function faces(p,B,fn){
+for(let k of axes){if(Math.abs(B[k][2])<.00001)continue
+let i=(k+1)%3,j=(k+2)%3,o=B[k][2]>0?1<<k:0
+fn(k,i,j,[o,o|1<<i,o|1<<i|1<<j,o|1<<j].map(t=>corner(p,t)))}}
+function thumb(ps){
+let B=basis({a:.56,e:.37}),{size}=bounds(ps),scale=47/Math.max(size[0]*.85+size[1]*.54,size[2]+size[0]*.19+size[1]*.3)
+let pr=v=>B.map((_,i)=>v.reduce((s,x,k)=>s+(x-size[k]/2)*B[k][i],0)*scale)
+return '<svg viewBox="0 0 64 54">'+ps.slice().sort((p,q)=>pr(p.r)[2]-pr(q.r)[2]).map(p=>{
+let f='';faces(p,B,(k,i,j,cs)=>f+='<polygon fill="'+['#bb8658','#e1af7a','#f4d3a6'][k]+'" stroke="#835339" stroke-linejoin="round" stroke-width=".7" points="'+cs.map(v=>{let [x,y]=pr(v);return (x+32)+','+(y+27)}).join(' ')+'"/>');return f}).join('')+'</svg>'
+}
+const grain=new Float32Array(512*512)
+for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+let v=y+1.75*Math.sin(.02454*x+y*.034)+.9*Math.sin(x*.01227-y*.08)
+grain[y*512+x]=Math.sin(v*.38)*3+Math.sin(v*.078)*3.8+Math.sin(v*1.27+x*.01227)*1.8+Math.sin(v*.165)*1.6+Math.random()*6-3}
+let hit,frame=0
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw($('view'),cam,false);if(part3d)draw($('mini'),pcam,true)})}
+function draw(canvas,c,mini){
+if(!canvas||canvas.clientWidth<10)return
+let w=canvas.clientWidth,h=canvas.clientHeight,R=Math.min(2,Math.max(1.45,devicePixelRatio)),W=canvas.width=Math.round(w*R),H=canvas.height=Math.round(h*R),ctx=canvas.getContext('2d')
+ctx.scale(R,R)
+let B=basis(c),ps=mini?[sel()]:model.ps,box=bounds(ps),center=axes.map(k=>(box.low[k]+box.high[k])/2)
+if(exploded&&!mini){ps=ps.map(p=>({...p,r:p.r.map((x,k)=>x+(x+p.s[k]/2-center[k])*.6)}));box=bounds(ps)}
+let aW=0,aH=0
+for(let k of axes){aW+=Math.abs(B[k][0])*box.size[k];aH+=Math.abs(B[k][1])*box.size[k]}
+let pad=mini?38:(showDims?w<460?92:126:65),height=mini?h-32:h-(showDims?270:225)
+let S=Math.max(.0001,Math.min((w-pad)/aW,Math.max(h*.37,height)/aH))*c.zoom,cx=w*.5,cy=mini?h*.5:h*.5-22
+function pr(v){let x=cx,y=cy,z=0;for(let k of axes){let d=(v[k]-center[k])*S;x+=d*B[k][0];y+=d*B[k][1];z+=d*B[k][2]}return [x,y,z]}
+if(!mini&&c.e>0){
+ctx.save();ctx.filter='blur(12px)';ctx.fillStyle='#33425a25';let corners=[0,1,3,2].map(t=>pr(corner({r:box.low,s:box.size},t)))
+ctx.beginPath();corners.forEach(([x,y])=>ctx.lineTo(x+3,y+9));ctx.closePath();ctx.fill()
+ctx.filter='blur(4px)';ctx.fillStyle='#3e2b2244';ps.filter(p=>p.r[2]===box.low[2]).forEach(p=>{ctx.beginPath();[0,1,3,2].forEach(t=>{let [x,y]=pr(corner(p,t));ctx.lineTo(x,y+2)});ctx.fill()});ctx.restore()}
+let image=ctx.getImageData(0,0,W,H),data=image.data,depth=new Float32Array(W*H).fill(-Infinity),ids=new Uint16Array(W*H)
+if(!mini)hit={ids,W,H,R}
+for(let p of ps){
+let active=!mini&&model.sel===p.id,red=report.bad.has(p.id),e=dirs[p.o][2],along=dirs[p.o][0],large=Math.max(...box.size),aoSize=large*.085
+faces(p,B,(k,i,j,pts)=>{
+let u=pts.map(pr),[x0,y0,z0]=u[0],dx=u[1][0]-x0,dy=u[1][1]-y0,dz=u[1][2]-z0,ex=u[3][0]-x0,ey=u[3][1]-y0,ez=u[3][2]-z0,det=dx*ey-dy*ex
+if(Math.abs(det)<.000001)return
+let l=Math.max(0,Math.floor(Math.min(...u.map(v=>v[0]))*R)),r=Math.min(W,Math.ceil(Math.max(...u.map(v=>v[0]))*R)),t=Math.max(0,Math.floor(Math.min(...u.map(v=>v[1]))*R)),b=Math.min(H,Math.ceil(Math.max(...u.map(v=>v[1]))*R))
+let sk=B[k][2]>0?1:-1,light=k===2?(sk>0?1.07:.65):k===1?(sk<0?.96:.84):(sk>0?.79:.87)
+let color=red?[252,85,79]:active?[255,139,54]:[226,187,139]
+let outer=pts[0][k],occluders=[]
+for(let q of ps){
+if(p===q)continue
+let distance=sk>0?q.r[k]-outer:outer-q.r[k]-q.s[k]
+if(distance>aoSize||distance+q.s[k]<.0001)continue
+let x=q.r[i]-p.r[i],y=q.r[j]-p.r[j]
+if(x>p.s[i]+aoSize||y>p.s[j]+aoSize||x+q.s[i]<-aoSize||y+q.s[j]<-aoSize)continue
+occluders.push([x,x+q.s[i],y,y+q.s[j],Math.max(distance,0)])}
+let dl=Math.abs(det)/Math.hypot(ex,ey),dh=Math.abs(det)/Math.hypot(dx,dy),texture=1024/Math.max(...box.size),edge=k!==e
+for(let y=t;y<b;y++){
+let v=(y+.5)/R-y0
+for(let x=l;x<r;x++){
+let a=(x+.5)/R-x0,m=(a*ey-v*ex)/det,n=(v*dx-a*dy)/det
+if(m<0||n<0||m>1||n>1)continue
+let z=z0+m*dz+n*ez,idx=y*W+x
+if(z<depth[idx])continue
+ids[idx]=p.id;depth[idx]=z
+let U=m*p.s[i],V=n*p.s[j],shade=light
+for(let oc of occluders){let dist=Math.max(0,oc[0]-U,U-oc[1])+Math.max(0,oc[2]-V,V-oc[3])+oc[4];if(dist<aoSize)shade*=1-.25*(1-dist/aoSize)**2}
+let tx=(i===along?U:V)*texture,ty=(i===along?V:U)*texture
+let g=grain[(((ty+91*p.id)&511)<<9)+((tx+p.id*47)&511)]
+if(edge){let thick=i===e?m:n;g=3+g*.4+Math.cos(thick*31.416)*5}
+if(active||red)g*=.32
+let border=Math.min(m*dl,(1-m)*dl,n*dh,(1-n)*dh)
+if(border<(active||red?1.55:.66)){shade*=active||red?.76:.85;if(active&&!red){color=[255,104,19]}}
+else if(border<1.35)g+=12
+let o=idx*4;data[o]=color[0]*shade+g;data[o+1]=color[1]*shade+g;data[o+2]=color[2]*shade+g;data[o+3]=255
+if(active&&!red&&border<1.55)color=[255,139,54]
+}}})
+}
+ctx.putImageData(image,0,0)
+if(mini)return
+function line(a,b,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
+if(showDims&&!exploded){
+let used=[]
+for(let k of axes){
+let dx=B[k][0],dy=B[k][1],len=Math.hypot(dx,dy)
+if(len*S*box.size[k]<40)continue
+let nx=-dy/len,ny=dx/len
+if((k===2?nx: -ny)>0){nx*=-1;ny*=-1}
+let A=axes.map(j=>j===k||B[j][0]*nx+B[j][1]*ny<0?box.low[j]:box.high[j]),D=A.slice();D[k]=box.high[k]
+let a=pr(A),b=pr(D),off=w<450?19:28,shift=(p,d)=>[p[0]+nx*d,p[1]+ny*d],aa=shift(a,off),bb=shift(b,off),clr='#647992'
+let x=(aa[0]+bb[0])/2,y=(aa[1]+bb[1])/2
+if(used.some(q=>Math.hypot(x-q[0],y-q[1])<40))continue
+used.push([x,y]);line(aa,bb,clr);for(let p of [a,b]){line(shift(p,5),shift(p,off+6),'#94a3b5');let q=shift(p,off);ctx.fillStyle=clr;ctx.beginPath();ctx.arc(...q,2.2,0,7);ctx.fill()}
+ctx.save();ctx.translate(x,y);let angle=Math.atan2(dy,dx);if(angle>Math.PI/2)angle-=Math.PI;if(angle< -Math.PI/2)angle+=Math.PI;ctx.rotate(angle)
+ctx.fillStyle='#f2f5f9';ctx.font='600 13px Segoe UI,Arial';ctx.textAlign='center';let str=box.size[k]+' mm',tw=ctx.measureText(str).width;ctx.fillRect(-tw/2-5,-10,tw+10,20);ctx.fillStyle='#40546c';ctx.fillText(str,0,4.5);ctx.restore()
+}}
+let base=[w<460?39:51,h-(h<470?71:92)]
+for(let k of axes){let col=['#ce5247','#198759','#276ec7'][k],q=[base[0]+B[k][0]*28,base[1]+B[k][1]*28]
+line(base,q,col,2);ctx.fillStyle=col;ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('XYZ'[k],base[0]+B[k][0]*39,base[1]+B[k][1]*39+4)}
+ctx.fillStyle='#526079';ctx.beginPath();ctx.arc(...base,3,0,7);ctx.fill()
+}
+function controls(el,c,mini=false){
+let down
+el.onpointerdown=e=>{if(e.button!==0)return;el.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,a:c.a,b:c.e,moved:false}}
+el.onpointermove=e=>{if(!down)return;let dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>3)down.moved=true;if(down.moved){c.a=down.a-dx*.009;c.e=clamp(down.b+dy*.009,-Math.PI/2,Math.PI/2);schedule()}}
+el.onpointercancel=()=>down=null
+el.onpointerup=e=>{if(down&&!down.moved&&!mini&&hit){let r=el.getBoundingClientRect(),id=hit.ids[Math.floor((e.clientY-r.top)*hit.R)*hit.W+Math.floor((e.clientX-r.left)*hit.R)];if(id)select(id)}down=null}
+el.onwheel=e=>{e.preventDefault();c.zoom=clamp(c.zoom*Math.exp(-e.deltaY*.0013),.25,5);schedule()}
+}
+function plan(){
+if(part3d){$('drawing').innerHTML='<canvas id="mini" aria-label="Pieza 3D giratoria"></canvas>';controls($('mini'),pcam,true);return}
+let [l,b,t]=local(sel()),W=Math.max(245,$('drawing').clientWidth),H=Math.max(144,$('drawing').clientHeight),s=Math.min((W-Math.max(104,90+String(t).length*14))/l,(H-77)/(b+t)),w=l*s,h=b*s,e=t*s,x=(W-w)/2+3-Math.max(0,String(t).length-3)*4,y=(H-h-e-23)/2+12
+let a='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#24568c" text-anchor="middle">'
+function line(x,y,u,v){a+='<path stroke="#4a7bb5" stroke-width=".9" d="M'+x+' '+y+'L'+u+' '+v+'"/>'}
+function rect(y,h){a+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#cfe4fc" fill-opacity=".64" stroke="#32669e" stroke-width="1.5"/>'}
+function tick(x,y){line(x-3,y+3,x+3,y-3)}
+function txt(x,y,v){a+='<text x="'+x+'" y="'+y+'">'+v+'</text>'}
+rect(y,h);rect(y+h+23,e)
+line(x,y-14,x+w,y-14);for(let u of [x,x+w]){line(u,y-3,u,y-18);tick(u,y-14)}
+txt(W/2+7,y-20,l)
+for(let v of [y,y+h]){line(x-3,v,x-18,v);tick(x-14,v)}
+line(x-14,y,x-14,y+h)
+a+='<text transform="translate('+(x-21)+' '+(y+h/2)+') rotate(-90)">'+b+'</text>'
+let u=x+w+11,v=y+h+23
+for(let q of [v,v+e])line(x+w+2,q,u+5,q)
+line(u,v-5,u,v+e+5);line(u,v+e/2,u+7,v+e/2)
+a+='<text text-anchor="end" x="'+Math.min(W-6,u+11+String(t).length*8)+'" y="'+(v+e/2+4)+'">'+t+'</text>'
+$('drawing').innerHTML=a+'</svg>'
+}
+
+function field(label,x,i,lo=1,hi=5000){return '<label>'+label+'<input type="number" step="any" min="'+lo+'" max="'+hi+'" value="'+x+'" data-index="'+i+'"></label>'}
+function bind(id,cb){let inputs=[...$(id).querySelectorAll('input')];inputs.forEach((el,i)=>{
+el.onkeydown=e=>{if(e.key==='Enter')el.blur();if(e.key==='Escape'){el.value=el.defaultValue;el.blur()}}
+el.onchange=()=>{if(!el.value||!el.validity.valid){toast('Ingresa un valor entre '+el.min+' y '+el.max+' mm.');el.value=el.defaultValue;return}
+let x=num(+el.value);if(x!==+el.defaultValue)cb(i,x)}
+})}
+function choose(a,b,state){for(let [id,on] of [[a,state],[b,!state]]){$(id).classList.toggle('chosen',on);$(id).setAttribute('aria-pressed',on)}}
+function render(){
+let {type,ps,d}=model,p=sel(),[l,b,t]=local(p)
+report=check(ps)
+$('undo').disabled=!historyBack.length;$('redo').disabled=!future.length
+$('models').innerHTML=names.map((n,i)=>'<button class="'+(i===type?'chosen':'')+'" aria-pressed="'+(i===type)+'">'+thumb(build(i).ps)+n+'</button>').join('')
+Array.from($('models').children).forEach((el,i)=>el.onclick=()=>{
+if(type===i&&!model.custom)return
+let act=()=>replace(build(i));if(model.custom)ask('¿Cargar la plantilla?','Se reemplazarán tus cambios. Puedes recuperarlos con Deshacer.','Cargar',act);else act()})
+$('generalTitle').textContent=model.custom?'Medidas de plantilla':'Medidas generales';$('general').innerHTML=d.map((v,i)=>field(labels[i],v,i,i===3?1:10,i===3?200:5000)).join('')
+bind('general',(i,v)=>{
+let values=d.slice();values[i]=v;let [w,h,f,t]=values
+if(w<=4*t||h<=5*t||f<=2*t){toast('Usa un ancho mayor a 4 espesores, alto mayor a 5 y fondo mayor a 2.');render();return}
+function change(){let m=build(type,values);if(m.ps.some(q=>q.id===p.id))m.sel=p.id;remember();model=m;render()}
+if(model.custom){render();ask('¿Recalcular la plantilla?','Al cambiar las medidas generales se vuelven a generar todas las piezas. Se perderán las ediciones individuales.','Recalcular',change)}else change()})
+$('count').textContent=ps.length
+$('list').innerHTML=ps.map(q=>'<button class="'+(q===p?'chosen':'')+'" aria-pressed="'+(q===p)+'" title="'+esc(q.name)+'">'+(report.bad.has(q.id)?'<span style="color:#c22">'+ic('warn')+'</span>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="'+['M2 12 14 6l8 4-12 6-8-4v3l8 4 12-6v-3m-12 6v3','M4 4h14l2 2v14H6l-2-2V4ZM6 20V6h14M4 4l2 2','M6 6 15 2l3 1v15l-9 4-3-1V6Zm3 16V7l9-4M6 6l3 1'][q.o]+'"/></svg>')+'<span>'+esc(q.name)+'</span><small>'+code(q)+'</small></button>').join('')
+Array.from($('list').children).forEach((el,i)=>el.onclick=()=>select(ps[i].id))
+let active=$('list').querySelector('.chosen');if(active&&$('list').clientHeight&&($('list').scrollHeight>$('list').clientHeight)){let top=active.getBoundingClientRect().top-$('list').getBoundingClientRect().top;if(top<0||top+active.offsetHeight>$('list').clientHeight)$('list').scrollTop+=top-20}
+$('pid').textContent=code(p);$('partName').textContent=p.name
+$('sizes').innerHTML=[l,b,t].map((v,i)=>field(['Largo','Ancho','Espesor'][i],v,i,.001)).join('')
+bind('sizes',(i,x)=>edit(()=>p.s[dirs[p.o][i]]=x))
+$('pos').innerHTML=p.r.map((v,i)=>field('<b class="axis '+('xyz'[i])+'">'+'XYZ'[i]+'</b> · '+['Lateral','Fondo','Altura'][i],v,i,-10000,10000)).join('')
+bind('pos',(i,x)=>edit(()=>p.r[i]=x))
+$('steps').innerHTML='En el plano <b>'+planes[p.o]+'</b>, dibuja un rectángulo de <b>'+l+' × '+b+' mm</b> y extruye <b>'+t+' mm</b> hacia +'+('XYZ'[dirs[p.o][2]])+'.'
+$('del').disabled=ps.length<2
+let n=report.pairs.length,m=report.loose.length
+$('status').className=n?'bad':m?'warn':''
+$('status').innerHTML=ic(n||m?'warn':'check')+(n?n+(n===1?' colisión':' colisiones'):m?m+(m===1?' pieza suelta':' piezas sueltas'):'Sin colisiones')
+$('status').title='Ver revisión del ensamble'
+$('dims').disabled=exploded;$('dims').title=exploded?'Vuelve a Ensamble para ver las cotas':'Mostrar u ocultar cotas';choose('assembly','explode',!exploded);choose('flat','iso',!part3d)
+plan();schedule()
+}
+$('undo').onclick=()=>travel(historyBack,future);$('redo').onclick=()=>travel(future,historyBack)
+$('showModel').onclick=()=>mobile(true);$('showPart').onclick=()=>mobile(false)
+$('assembly').onclick=()=>{exploded=false;render()};$('explode').onclick=()=>{exploded=true;render()}
+$('dims').onclick=()=>{showDims=!showDims;$('dims').classList.toggle('chosen',showDims);$('dims').setAttribute('aria-pressed',showDims);schedule()}
+$('plus').onclick=()=>{cam.zoom=Math.min(cam.zoom*1.2,5);schedule()}
+$('minus').onclick=()=>{cam.zoom=Math.max(cam.zoom/1.2,.25);schedule()}
+$('home').onclick=resetView;$('fit').onclick=()=>{cam.zoom=1;schedule()}
+$('camera').onclick=()=>{let views=[['Frontal',0,0],['Lateral derecha',Math.PI/2,0],['Superior',0,Math.PI/2],['Isométrica',Math.PI/4,Math.atan(1/Math.sqrt(2))]]
+modal('Vista del mueble','<div class="menu">'+views.map(([n])=>'<button>'+ic('box')+n+'</button>').join('')+'</div>');document.querySelectorAll('.menu button').forEach((el,i)=>el.onclick=()=>{cam.a=views[i][1];cam.e=views[i][2];cam.zoom=1;schedule();closeModal()})}
+$('flat').onclick=()=>{part3d=false;render()};$('iso').onclick=()=>{part3d=true;pcam={a:.56,e:.5,zoom:1};render()}
+$('origin').onclick=()=>modal('Origen y ejes','<p>El origen (0, 0, 0) está en la esquina inferior izquierda del frente de la plantilla. Cada posición se mide desde el origen hasta la esquina de menor X, Y y Z de la pieza, en milímetros.</p><p><b class="x">+X</b> hacia la derecha · <b class="y">+Y</b> hacia atrás · <b class="z">+Z</b> hacia arriba.</p><p>La pieza seleccionada ocupa '+sel().s.map((s,i)=>'<b>'+'XYZ'[i]+'</b> de '+sel().r[i]+' a '+num(sel().r[i]+s)+' mm').join(', ')+'.</p>')
+$('rename').onclick=()=>{let p=sel();modal('Nombre de la pieza','<form><p><input id="name" required maxlength="42" value="'+esc(p.name)+'"></p><div class="end"><button class="solid">Aplicar</button></div></form>');$('name').select();$('dialog').querySelector('form').onsubmit=e=>{e.preventDefault();let n=$('name').value.trim();if(n){closeModal();edit(()=>p.name=n)}}}
+$('del').onclick=()=>{let p=sel();if(model.ps.length>1)edit(()=>{model.ps.splice(model.ps.indexOf(p),1);model.sel=model.ps[0].id})}
+const options=['Horizontal · XY','Frontal · XZ','Lateral · YZ'],orient=o=>'<label>Orientación<select id="orientation">'+options.map((n,i)=>'<option value="'+i+'" '+(o===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'
+$('turn').onclick=()=>{let p=sel();modal('Orientar pieza','<p>Se conserva la posición de la esquina de referencia.</p>'+orient(p.o)+'<p><label><input type="checkbox" id="swap" style="width:16px;height:16px;vertical-align:middle"> Intercambiar largo y ancho</label></p><div class="end"><button id="apply" class="solid">Aplicar</button></div>');$('apply').onclick=()=>edit(()=>{let dim=local(p);if($('swap').checked)[dim[0],dim[1]]=[dim[1],dim[0]];p.o=+$('orientation').value;dirs[p.o].forEach((k,i)=>p.s[k]=dim[i]);closeModal()})}
+function add(copy){
+if(model.ps.length>=80)return toast('El proyecto admite hasta 80 piezas.')
+let p=sel(),t=model.d[3],o=copy?p.o:0,dim=copy?local(p):[num(model.d[0]-2*t),model.d[2],t],r=copy?[...p.r]:[t,0,num((model.d[1]-t)/2)]
+if(copy){let k=dirs[o][2];r[k]=num(r[k]+p.s[k])}
+modal(copy?'Duplicar pieza':'Añadir pieza','<form><p><label>Nombre<input maxlength="42" id="name" required value="'+(copy?esc((p.name+' (copia)').slice(0,42)):'Panel nuevo')+'"></label></p>'+orient(o)+'<div class="fields three">'+dim.map((v,i)=>field(['Largo','Ancho','Espesor'][i],v,i,.001)).join('')+'</div><p>Posición en milímetros</p><div class="fields three">'+r.map((v,i)=>field('XYZ'[i],v,i,-10000,10000)).join('')+'</div><p id="test"></p><div class="end"><button class="solid">'+(copy?'Duplicar':'Añadir')+'</button></div></form>')
+let form=$('dialog').querySelector('form')
+function read(){let a=Array.from(form.querySelectorAll('input[type=number]'),el=>num(+el.value)),o=+$('orientation').value,s=[];dirs[o].forEach((k,i)=>s[k]=a[i]);return {name:$('name').value.trim()||'Panel',o,r:a.slice(3),s,id:model.next}}
+form.oninput=()=>{let obj=read(),a=check([...model.ps,obj]).pairs.filter(pair=>pair.p===obj);$('test').textContent=a.length?'Se superpone con '+a.map(pair=>code(pair.q)).join(', ')+'. Ajusta la posición o corrígela después.':'Sin colisiones con las demás piezas.';$('test').style.color=a.length?'#bc3222':'#137451'};form.oninput()
+form.onsubmit=e=>{e.preventDefault();let p=read();closeModal();mobile(false);edit(()=>{model.ps.push(p);model.sel=model.next++})}
+}
+$('add').onclick=()=>add(false);$('copy').onclick=()=>add(true)
+$('status').onclick=()=>{
+let {pairs,contacts,loose}=report
+modal('Revisión del ensamble','<p>'+model.ps.length+' piezas · '+contacts.length+' contactos entre caras · '+pairs.length+(pairs.length===1?' colisión':' colisiones')+'</p>'+(pairs.length?'<h3>Intersecciones en X × Y × Z</h3><div class="menu">'+pairs.map(({p,q,d})=>'<button class="bad" data-id="'+p.id+'">'+code(p)+' y '+code(q)+' · '+d.join(' × ')+' mm</button>').join('')+'</div>':'<p>Las piezas no se atraviesan. El contacto entre caras es válido.</p>')+(loose.length?'<h3>Sin conexión por caras a la base</h3><div class="menu">'+loose.map(p=>'<button class="warn" data-id="'+p.id+'">'+code(p)+' · '+esc(p.name)+'</button>').join('')+'</div>':'')+'<p>La revisión usa las posiciones del ensamble, incluso al mostrar el despiece. No evalúa resistencia, equilibrio ni tolerancias de corte.</p>')
+document.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{closeModal();select(+el.dataset.id)})}
+function download(name,text,mime='text/plain'){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([text],{type:mime}));el.download=name;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(el.href),10000)}
+$('dxf').onclick=()=>{
+let p=sel(),[l,b,t]=local(p),v=[[0,0],[l,0],[l,b],[0,b]],a=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1015',9,'$INSUNITS',70,4,0,'ENDSEC',0,'SECTION',2,'ENTITIES']
+v.forEach(([x,y],i)=>{let [u,w]=v[(i+1)%4];a.push(0,'LINE',100,'AcDbEntity',8,'0',100,'AcDbLine',10,x,20,y,30,0,11,u,21,w,31,0)})
+a.push(0,'ENDSEC',0,'EOF','');download(code(p)+'_'+l+'x'+b+'_e'+t+'mm.dxf',a.join('\r\n'),'application/dxf');toast('Contorno 1:1 en mm. Extruye '+t+' mm en Fusion.')}
+$('cut').onclick=()=>{
+let ps=model.ps,[w,d,h]=bounds(ps).size,head=['ID','Pieza','Largo','Ancho','Espesor','Plano','X','Y','Z'],rows=ps.map(p=>[code(p),p.name,...local(p),planes[p.o],...p.r])
+modal('Lista de corte · '+names[model.type],'<p>'+ps.length+' piezas · '+w+' × '+h+' × '+d+' mm (ancho × alto × fondo)</p>'+((report.pairs.length||report.loose.length)?'<p class="bad">Revisa el diseño antes de cortar. Hay '+report.pairs.length+' colisiones y '+report.loose.length+' piezas sin conexión a la base.</p>':'')+'<div style="overflow:auto"><table>'+[head,...rows].map((row,i)=>'<tr>'+row.map(c=>i?'<td>'+esc(c)+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table></div><p>Medidas en mm. Cada fila corresponde a un corte. Dibuja el largo sobre el primer eje del plano y el ancho sobre el segundo. Extruye hacia el eje positivo restante y coloca la pieza en X, Y, Z.</p><div class="end"><button class="outline" id="csv">Exportar CSV</button><button class="solid" id="print">Imprimir / PDF</button></div>',true)
+$('print').onclick=()=>window.print()
+$('csv').onclick=()=>download('Cortes_'+names[model.type]+'.csv','\uFEFF'+[head,...rows].map(row=>row.map((v,i)=>'"'+(i===1&&/^[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')}
+$('save').onclick=()=>download('MuebleLab_'+names[model.type]+'.json',snap(),'application/json')
+$('project').onclick=()=>{
+modal('Proyecto','<p>'+names[model.type]+' · '+model.ps.length+' piezas. Guarda un archivo para continuar en otro equipo.</p><div class="menu"><button id="save2">'+ic('save')+'Guardar proyecto (.json)</button><button id="load">'+ic('folder')+'Abrir proyecto</button><button id="fresh">'+ic('turn')+'Restablecer plantilla</button></div>')
+$('save2').onclick=()=>{closeModal();$('save').click()};$('load').onclick=()=>$('file').click()
+$('fresh').onclick=()=>{closeModal();replace(build(model.type))}
+}
+function exercise(){
+let ex=build(0)
+ex.ps[3].s[0]+=6
+ex.custom=true
+ex.lesson='repisa'
+return ex
+}
+function review(){
+const target=build(0)
+return model.type===0&&model.ps.length===target.ps.length&&target.ps.every(t=>{
+let p=model.ps.find(q=>q.id===t.id)
+return p&&p.o===t.o&&axes.every(k=>p.s[k]===t.s[k]&&p.r[k]===t.r[k])
+})
+}
+$('challenge').onclick=()=>{
+let started=model.lesson==='repisa',pass=started&&review()
+let hint='<p>Una repisa atraviesa un lateral del librero. Corrige únicamente el largo de la repisa P04. Conserva los dos laterales, el espesor y el resto de las piezas.</p><ol><li>Abre la alerta de colisión para identificar el cruce.</li><li>Calcula el espacio entre los dos laterales a partir del ancho exterior y sus espesores.</li><li>Escribe el largo corregido en el panel de la pieza, pulsa Enter y vuelve a abrir Reto.</li></ol>'
+modal('Reto de ensamble',pass?'<h3 style="color:#137451;margin-top:20px">¡Resuelto! Las ocho piezas encajan.</h3><p>La repisa mide 340 − 8 − 8 = 324 mm. Comprueba su perfil en Plano y modela la pieza en Fusion. Guarda tu proyecto para entregar el resultado.</p>':hint+(started?'<p><b>Falta ajustar el ensamble.</b> Revisa el largo y asegúrate de conservar las demás medidas y posiciones.</p>':'<p>El reto carga un librero de práctica. Puedes recuperar tu trabajo con Deshacer justo después de iniciar.</p>')+'<div class="end"><button id="backTask">'+(started?'Seguir editando':'Cancelar')+'</button><button class="solid" id="startTask">'+(started?'Reiniciar reto':'Iniciar reto')+'</button></div>')
+if(!pass){
+$('backTask').onclick=closeModal
+$('startTask').onclick=()=>{closeModal();mobile(false);replace(exercise())}
+}
+}
+function validate(m){
+const is=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi&&v===num(v),vec=(v,n,a,b)=>Array.isArray(v)&&v.length===n&&v.every(x=>is(x,a,b))
+if(!m||!axes.includes(m.type)||!vec(m.d,4,1,5000)||m.d[3]>200||!Array.isArray(m.ps)||!m.ps.length||m.ps.length>80||typeof m.custom!=='boolean')return false
+let [w,h,f,t]=m.d;if(w<=4*t||h<=5*t||f<=2*t||Math.min(w,h,f)<10)return false
+let ids=new Set()
+for(let p of m.ps){if(!p||!axes.includes(p.o)||typeof p.name!=='string'||p.name.length>42||!vec(p.s,3,.001,5000)||!vec(p.r,3,-10000,10000)||!Number.isInteger(p.id)||p.id<=0||p.id>=65535||ids.has(p.id))return false;ids.add(p.id)}
+return ids.has(m.sel)&&Number.isInteger(m.next)&&m.next>Math.max(...ids)&&m.next<65535}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{if(f.size>150000)throw Error();let m=JSON.parse(await f.text());if(!validate(m))throw Error();closeModal();replace(m);toast('Proyecto abierto')}catch{modal('No se pudo abrir','<p>Selecciona un archivo JSON guardado con MuebleLab.</p>')}}
+$('guide').onclick=()=>modal('De la maqueta a Fusion','<ol><li>Elige un mueble. Mide el espesor real del cartón y ajusta las medidas generales en mm antes de personalizar las piezas.</li><li>Gira el ensamble y selecciona un panel. Usa Despiece para ver piezas ocultas. Las cotas generales se muestran en Ensamble.</li><li>Modifica dimensiones, orientación o posición. Los cambios de una pieza no desplazan las demás. La lista de corte indica el tamaño final.</li><li>Revisa las alertas. Si dos piezas se cruzan, cambia su posición hasta que sus caras hagan contacto. Usa Deshacer para volver atrás.</li><li>En Fusion, crea un componente por pieza. Traza el rectángulo o importa el DXF en mm. Sigue el plano y la extrusión indicados. Ubica cada pieza usando la lista de corte.</li><li>Guarda el proyecto antes de cerrar. Imprime la lista para marcar, cortar y ensamblar el cartón.</li></ol>')
+document.onkeydown=e=>{if($('dialog').open||e.target.matches('input,select'))return
+if(e.ctrlKey||e.metaKey){if(['z','y','s'].includes(e.key.toLowerCase())){e.preventDefault();$(e.key.toLowerCase()==='s'?'save':e.shiftKey||e.key.toLowerCase()==='y'?'redo':'undo').click()}}}
+controls($('view'),cam)
+new ResizeObserver(schedule).observe($('stage'))
+new ResizeObserver(()=>{if(!part3d)plan();else schedule()}).observe($('drawing'))
+mobile(false);render()
+</script></body></html>
